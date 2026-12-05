@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Header, Footer } from './components/Layout';
 import { SettingsProvider, useSettings } from './settings';
@@ -7,18 +8,24 @@ import { WaveBackground } from './components/WaveBackground';
 import { FollowPrompt } from './components/FollowPrompt';
 import { MusicPlayer } from './components/MusicPlayer';
 import { useT } from './i18n';
-import Home from './pages/Home';
-import Workshop from './pages/Workshop';
-import ModDetail from './pages/ModDetail';
-import UploadMod from './pages/UploadMod';
-import About from './pages/About';
-import News from './pages/News';
-import Contact from './pages/Contact';
-import Profile from './pages/Profile';
-import Legal from './pages/Legal';
-import Download from './pages/Download';
-import Copyright from './pages/Copyright';
-import Admin from './pages/Admin';
+
+// Pages are code-split so the Firebase/Supabase SDKs stay out of the
+// initial bundle — they load on demand when a page needs them.
+const Home = lazy(() => import('./pages/Home'));
+const Workshop = lazy(() => import('./pages/Workshop'));
+const ModDetail = lazy(() => import('./pages/ModDetail'));
+const UploadMod = lazy(() => import('./pages/UploadMod'));
+const About = lazy(() => import('./pages/About'));
+const News = lazy(() => import('./pages/News'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Legal = lazy(() => import('./pages/Legal'));
+const Download = lazy(() => import('./pages/Download'));
+const Copyright = lazy(() => import('./pages/Copyright'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Admin = lazy(() => import('./pages/Admin'));
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Loading } from './components/ui';
 
 function MaintenanceGate({ children }: { children: React.ReactNode }) {
   const s = useSettings();
@@ -42,6 +49,8 @@ function Shell() {
       <Header />
       <main id="main-content">
         <MaintenanceGate>
+          <ErrorBoundary>
+          <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/workshop" element={<Workshop />} />
@@ -56,8 +65,10 @@ function Shell() {
             <Route path="/download" element={<Download />} />
             <Route path="/copyright" element={<Copyright />} />
             <Route path="/admin" element={<Admin />} />
-            <Route path="*" element={<Home />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
+          </ErrorBoundary>
         </MaintenanceGate>
       </main>
       <Footer />

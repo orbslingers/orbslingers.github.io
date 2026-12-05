@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
-import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { useAuth } from '../auth';
+
+type Fs = typeof import('firebase/firestore');
+async function fs(): Promise<{ fb: NonNullable<ReturnType<typeof import('../firebase').getFirebase>>; fs: Fs } | null> {
+  const [{ getFirebase }, f] = await Promise.all([import('../firebase'), import('firebase/firestore')]);
+  const fb = getFirebase();
+  return fb ? { fb, fs: f } : null;
+}
 
 export function useFollow() {
   const { user, login } = useAuth();
@@ -10,13 +15,14 @@ export function useFollow() {
   const [count, setCount] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
-    const fb = getFirebase();
-    if (!fb) { setCount(0); return; }
     try {
-      const snap = await getDocs(collection(fb.db, 'follows'));
+      const ctx = await fs();
+      if (!ctx) { setCount(0); return; }
+      const { fb, fs: f } = ctx;
+      const snap = await f.getDocs(f.collection(fb.db, 'follows'));
       setCount(snap.size);
       if (user) {
-        const d = await getDoc(doc(fb.db, 'follows', user.uid));
+        const d = await f.getDoc(f.doc(fb.db, 'follows', user.uid));
         setFollowing(d.exists());
       } else setFollowing(false);
     } catch { setCount(null); }
@@ -25,20 +31,21 @@ export function useFollow() {
   useEffect(() => { refresh(); }, [refresh]);
 
   const toggle = async () => {
-    const fb = getFirebase();
     if (!user) { await login(); return; }
-    if (!fb) return;
-    const ref = doc(fb.db, 'follows', user.uid);
+    const ctx = await fs();
+    if (!ctx) return;
+    const { fb, fs: f } = ctx;
+    const ref = f.doc(fb.db, 'follows', user.uid);
     if (following) {
-      await deleteDoc(ref);
+      await f.deleteDoc(ref);
       setFollowing(false);
       setCount((c) => (c ?? 1) - 1);
     } else {
-      await setDoc(ref, {
+      await f.setDoc(ref, {
         userId: user.uid,
         displayName: user.displayName ?? 'User',
         photoURL: user.photoURL ?? '',
-        followedAt: serverTimestamp(),
+        followedAt: f.serverTimestamp(),
       });
       setFollowing(true);
       setCount((c) => (c ?? 0) + 1);

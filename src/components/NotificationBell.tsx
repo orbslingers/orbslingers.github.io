@@ -1,8 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  collection, getDocs, query, where, orderBy, limit, updateDoc, doc,
-} from 'firebase/firestore';
-import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { useAuth } from '../auth';
 import { enablePushNotifications, useForegroundMessages } from './push';
@@ -24,11 +20,13 @@ export function NotificationBell() {
   const ref = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
-    const fb = getFirebase();
-    if (!fb || !user) { setItems([]); return; }
+    if (!user) { setItems([]); return; }
     try {
-      const snap = await getDocs(
-        query(collection(fb.db, 'notifications'), where('userId', '==', user.uid), orderBy('createdAt', 'desc'), limit(30)),
+      const [{ getFirebase }, fs] = await Promise.all([import('../firebase'), import('firebase/firestore')]);
+      const fb = getFirebase();
+      if (!fb) { setItems([]); return; }
+      const snap = await fs.getDocs(
+        fs.query(fs.collection(fb.db, 'notifications'), fs.where('userId', '==', user.uid), fs.orderBy('createdAt', 'desc'), fs.limit(30)),
       );
       setItems(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Notif, 'id'>) })));
     } catch { setItems([]); }
@@ -60,12 +58,15 @@ export function NotificationBell() {
     const next = !open;
     setOpen(next);
     if (next && unread > 0) {
-      const fb = getFirebase();
-      if (fb) {
-        await Promise.all(items.filter((i) => !i.read).map((i) =>
-          updateDoc(doc(fb.db, 'notifications', i.id), { read: true }).catch(() => {})));
-        setItems((prev) => prev.map((i) => ({ ...i, read: true })));
-      }
+      try {
+        const [{ getFirebase }, fs] = await Promise.all([import('../firebase'), import('firebase/firestore')]);
+        const fb = getFirebase();
+        if (fb) {
+          await Promise.all(items.filter((i) => !i.read).map((i) =>
+            fs.updateDoc(fs.doc(fb.db, 'notifications', i.id), { read: true }).catch(() => {})));
+          setItems((prev) => prev.map((i) => ({ ...i, read: true })));
+        }
+      } catch { /* non-fatal */ }
     }
   };
 

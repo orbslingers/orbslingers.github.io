@@ -1,6 +1,4 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { getFirebase } from './firebase';
 import { config } from './config';
 
 export interface MusicTrack { title: string; src: string; }
@@ -67,15 +65,28 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
-    const fb = getFirebase();
-    if (!fb) return;
-    getDoc(doc(fb.db, 'settings', 'site'))
-      .then((snap) => {
-        if (snap.exists()) {
-          setSettings({ ...DEFAULT_SETTINGS, ...(snap.data() as Partial<SiteSettings>) });
-        }
-      })
-      .catch(() => { /* offline / rules not deployed yet — use defaults */ });
+    let cancelled = false;
+    const ric = (window as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    const start = () => {
+      void Promise.all([import('./firebase'), import('firebase/firestore')]).then(([{ getFirebase }, fs]) => {
+        if (cancelled) return;
+        const fb = getFirebase();
+        if (!fb) return;
+        fs.getDoc(fs.doc(fb.db, 'settings', 'site'))
+          .then((snap) => {
+            if (!cancelled && snap.exists()) {
+              setSettings({ ...DEFAULT_SETTINGS, ...(snap.data() as Partial<SiteSettings>) });
+            }
+          })
+          .catch(() => { /* offline / rules not deployed yet — use defaults */ });
+      }).catch(() => {});
+    };
+    const handle = ric ? ric(start) : window.setTimeout(start, 1500);
+    return () => {
+      cancelled = true;
+      const cic = (window as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+      if (ric && cic) cic(handle as number); else window.clearTimeout(handle as number);
+    };
   }, []);
 
   // Apply admin-tweakable theme values as CSS vars.

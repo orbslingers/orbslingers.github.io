@@ -30,6 +30,7 @@ export default function Workshop() {
   const { t } = useT();
   const s = useSettings();
   const [mods, setMods] = useState<Mod[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [game, setGame] = useState('');
   const [tag, setTag] = useState('');
@@ -40,7 +41,7 @@ export default function Workshop() {
     if (!fb) { setMods([]); return; }
     getDocs(query(collection(fb.db, 'mods'), where('status', '==', 'approved'), orderBy('createdAt', 'desc')))
       .then((snap) => setMods(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Mod, 'id'>) }))))
-      .catch(() => setMods([]));
+      .catch(() => { setMods([]); setLoadError(true); });
   }, []);
 
   const allTags = useMemo(() => {
@@ -98,7 +99,9 @@ export default function Workshop() {
         <Link to="/upload" className="btn btn-gold">⬆ {t('workshop.uploadCta')}</Link>
       </div>
 
-      {mods === null ? <Loading /> : filtered.length === 0 ? <EmptyState text={t('workshop.empty')} /> : (
+      {mods === null ? <Loading /> : loadError ? (
+        <EmptyState emoji="📡" text={t('workshop.loadError')} />
+      ) : filtered.length === 0 ? <EmptyState text={t('workshop.empty')} /> : (
         <div className="grid grid-mods">
           {filtered.map((m) => (
             <Link to={`/workshop/${m.id}`} className="card" key={m.id}>

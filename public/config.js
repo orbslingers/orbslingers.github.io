@@ -7,14 +7,14 @@
 // `self` works in both window and service-worker contexts.
 self.ORBSLINGERS_CONFIG = {
   firebase: {
-    apiKey: "PASTE_API_KEY",
-    authDomain: "PASTE_PROJECT.firebaseapp.com",
-    projectId: "PASTE_PROJECT_ID",
-    storageBucket: "PASTE_PROJECT.appspot.com",
-    messagingSenderId: "PASTE_SENDER_ID",
-    appId: "PASTE_APP_ID",
-    measurementId: "PASTE_MEASUREMENT_ID", // optional
-    vapidKey: "PASTE_FCM_VAPID_KEY",       // Web Push (FCM) public key
+    apiKey: "AIzaSyDl8-pfiwroPNx3JXVVtqq9KJ3c0ztSCuI",
+    authDomain: "orbslingers-20bf5.firebaseapp.com",
+    projectId: "orbslingers-20bf5",
+    storageBucket: "orbslingers-20bf5.firebasestorage.app",
+    messagingSenderId: "988166918816",
+    appId: "1:988166918816:web:0505995e1e802b7beb2fc5",
+    measurementId: "", // optional
+    vapidKey: "BGn6FZKu8ST8wlcvTWj-GBggoF7WE8YJbxfHFZPgtkUrQ-8YEHibVwe4hAM7WWc3vkEmVaanmqtf20C7YZueags",       // Web Push (FCM) public key
   },
   adminEmail: "kartunisasional@gmail.com",
 };

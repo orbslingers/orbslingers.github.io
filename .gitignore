@@ -20,3 +20,8 @@ desktop/**/__pycache__/
 desktop/app/orbslingers_core.dll
 desktop/dist/
 desktop/app/dist/
+
+# service account keys — NEVER commit
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+service-account*.json

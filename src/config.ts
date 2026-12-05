@@ -43,4 +43,11 @@ export const config: OrbConfig = {
   firebase: { ...fallback.firebase, ...(window.ORBSLINGERS_CONFIG?.firebase ?? {}) },
 };
 
-export const isFirebaseConfigured = Boolean(config.firebase.apiKey && config.firebase.projectId);
+const isPlaceholder = (v?: string) => !v || v.startsWith('PASTE') || v.includes('YOUR_');
+
+export const isFirebaseConfigured = Boolean(
+  !isPlaceholder(config.firebase.apiKey)
+  && !isPlaceholder(config.firebase.projectId)
+  && !isPlaceholder(config.firebase.appId)
+  && !isPlaceholder(config.firebase.authDomain),
+);

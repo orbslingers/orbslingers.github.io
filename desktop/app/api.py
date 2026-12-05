@@ -2,11 +2,22 @@
 for public reads governed by security rules) and downloads mod files."""
 import json
 import os
+import sys
+import shutil
 from dataclasses import dataclass, field
 
 import requests
 
-CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.json")
+def _default_config_path() -> str:
+    if getattr(sys, "frozen", False):
+        # Packaged exe: user-writable config in %LOCALAPPDATA%.
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        return os.path.join(base, "OrbSlingersLauncher", "config.json")
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.json")
+
+
+CONFIG_PATH = _default_config_path()
+CONFIG_TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
 
 FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/{pid}/databases/(default)/documents"
 
@@ -31,6 +42,13 @@ class Mod:
 
 
 def load_config() -> dict:
+    # First run of packaged exe: seed user config from the bundled template.
+    if getattr(sys, "frozen", False) and not os.path.exists(CONFIG_PATH):
+        try:
+            os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
+            shutil.copyfile(CONFIG_TEMPLATE, CONFIG_PATH)
+        except OSError:
+            pass
     try:
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -39,8 +57,9 @@ def load_config() -> dict:
 
 
 def save_config(cfg: dict) -> None:
+    os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
     with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, indent=2)
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
 
 
 def _scalar(v):
@@ -116,6 +135,18 @@ def list_mods(api_key: str, project_id: str, status: str = "approved", limit: in
         if doc:
             out.append(_doc_to_mod(doc))
     return out
+
+
+def get_mod(api_key: str, project_id: str, mod_id: str) -> Mod | None:
+    """Fetch a single mod document by ID (public read; rules allow approved mods)."""
+    if not api_key or not project_id or api_key.startswith("PASTE"):
+        raise RuntimeError("apiKey")
+    url = f"{FIRESTORE_BASE.format(pid=project_id)}/mods/{mod_id}"
+    r = requests.get(url, params={"key": api_key}, timeout=20)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return _doc_to_mod(r.json())
 
 
 def download_mod(mod: Mod, dest_path: str, progress_cb=None) -> None:

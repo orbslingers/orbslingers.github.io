@@ -70,13 +70,111 @@ Edit `desktop/app/config.json`:
   "apiKey": "<Firebase Web API Key — sama dengan public/config.js website>",
   "projectId": "<project-id>",
   "gameDir": "",
-  "language": "id"
+  "language": "id",
+  "googleClientId": "<OAuth client ID — lihat bawah>",
+  "googleClientSecret": "",
+  "repo": "orbslingers/orbslingers.github.io"
 }
 ```
 
 - `apiKey` + `projectId`: dari `public/config.js` website (client config, publik).
 - `gameDir`: pilih via tombol **Pilih Folder…** atau deteksi otomatis (🔍).
 - `language`: `id` atau `en`.
+- `repo`: repo GitHub tempat Releases disimpan (default repo website ini).
+
+## Login Google (loopback OAuth)
+
+Login dilakukan lewat browser sistem — **bukan** Firebase Auth, jadi tidak
+perlu ubah rules. Dipakai untuk identitas pengguna di launcher.
+
+**Setup satu kali (Google Cloud Console):**
+
+1. https://console.cloud.google.com → pilih/buat project (boleh project
+   Firebase yang sama).
+2. **APIs & Services → OAuth consent screen** → External → isi nama app
+   "OrbSlingers Workshop Launcher" + email support → Save.
+   - Selama app masih "Testing", tambahkan email Google Anda ke
+     **Test users** agar bisa login.
+3. **Credentials → Create Credentials → OAuth client ID** →
+   Application type: **Desktop app**.
+4. Di client yang dibuat, buka **Authorized redirect URIs** → tambahkan:
+   `http://127.0.0.1:8973/`
+5. Copy **Client ID** (dan Client Secret jika ada) → isi
+   `googleClientId` / `googleClientSecret` di `config.json`.
+
+Alurnya: launcher membuka browser → user setuju → Google redirect ke
+`http://127.0.0.1:8973/?code=...` → server lokal menukar code jadi token →
+profil (nama/email) disimpan di `config.json` bagian `google`.
+
+## Deep link `orbslingers://`
+
+Tombol **Install** di https://orbslingers.github.io membuka launcher lewat
+`orbslingers://install?mod=<ID>` — launcher mengambil data mod dari
+Firestore, menampilkan konfirmasi, lalu memasang (SHA-256 tetap diverifikasi).
+
+Registrasi protocol handler Windows (HKCU, tanpa admin):
+
+```powershell
+python main.py --register-protocol          # dari source
+# atau pada .exe ter-install, installer Inno sudah mendaftarkannya otomatis.
+```
+
+## Auto-update
+
+Saat launcher dibuka, ia mengecek
+`https://api.github.com/repos/<repo>/releases/latest` (repo dari
+`config.json`). Jika ada tag lebih baru dari `VERSION` di `updater.py`,
+muncul dialog yang menanyakan — **tidak pernah mengunduh/instal diam-diam**;
+jika setuju, browser dibuka ke halaman release.
+
+## Build .exe + installer (checkpoint 6B)
+
+```powershell
+# 1. Build core (lihat atas), lalu copy DLL ke app/
+copy ..\core\build\Release\orbslingers_core.dll .
+
+# 2. PyInstaller (onefile, tanpa console)
+pip install pyinstaller
+pyinstaller orbslingers.spec --distpath dist --workpath build --noconfirm
+# → dist\OrbSlingersLauncher.exe
+
+# 3. Installer Inno Setup (opsional)
+#    install Inno Setup 6, lalu:
+iscc installer\installer.iss
+# → dist\OrbSlingersLauncher-Setup-0.1.0.exe
+```
+
+## Merilis versi pertama (GitHub Releases)
+
+1. **Bump versi**: edit `VERSION` di `desktop/app/updater.py` dan
+   `AppVersion` di `desktop/installer/installer.iss` → mis. `0.2.0`.
+2. Commit + push, lalu buat tag:
+   ```powershell
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+3. Workflow `.github/workflows/launcher.yml` otomatis jalan di runner
+   `windows-latest` (MSVC): build core → PyInstaller → Inno Setup →
+   upload `OrbSlingersLauncher-Setup-x.y.z.exe` +
+   `OrbSlingersLauncher-portable.zip` ke **GitHub Releases**.
+4. Pengguna dengan versi lama akan ditawari update saat membuka launcher.
+
+### Peringatan SmartScreen / antivirus
+
+`.exe` hasil PyInstaller **belum ditandatangani** (code signing butuh
+sertifikat berbayar). Windows SmartScreen akan menampilkan "Windows
+protected your PC" → klik **More info → Run anyway**. Beberapa antivirus
+dapat false-positive pada exe PyInstaller — umum terjadi; file portable
+`.zip` bisa jadi alternatif. Untuk produksi jangka panjang, pertimbangkan
+sertifikat code signing (OV/EV) dan/atau submit false-positive ke vendor
+antivirus.
+
+## Batasan saat ini
+
+- Auto-extract hanya untuk arsip **.zip**. Mod `.rar`/`.7z` perlu diekstrak
+  manual dulu (atau dipaketkan ulang sebagai .zip oleh pembuat mod).
+- Login Google memakai OAuth Client ID **Desktop app** sendiri (bukan
+  kredensial Firebase); token disimpan lokal di `config.json`.
 
 ## Alur install mod
 
@@ -88,9 +186,10 @@ Edit `desktop/app/config.json`:
 5. Tab **Terpasang** → **Copot** menghapus file mod & mengembalikan backup;
    **Pulihkan** mengembalikan backup tanpa menghapus file mod.
 
-## Batasan saat ini (checkpoint 6A)
+## Batasan saat ini
 
 - Auto-extract hanya untuk arsip **.zip**. Mod `.rar`/`.7z` perlu diekstrak
   manual dulu (atau dipaketkan ulang sebagai .zip oleh pembuat mod).
-- Login Google & deep link `orbslingers://` → dikerjakan di checkpoint 6B.
-- Auto-update via GitHub Releases → checkpoint 6B.
+- Login Google memakai OAuth Client ID **Desktop app** sendiri (bukan
+  kredensial Firebase); token disimpan lokal di `config.json`.
+- Versi saat ini: lihat `VERSION` di `desktop/app/updater.py`.

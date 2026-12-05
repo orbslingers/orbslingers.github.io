@@ -2,7 +2,8 @@
 import json
 import os
 
-_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "i18n")
+import sys
+_DIR = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "i18n")
 _cache: dict[str, dict] = {}
 _lang = "id"
 

@@ -44,5 +44,13 @@
   "settings.apiKey": "Firebase Web API Key",
   "settings.saved": "Tersimpan",
   "settings.lang": "Bahasa",
+  "auth.title": "Akun Google",
+  "auth.login": "Masuk dengan Google",
+  "auth.logout": "Keluar",
+  "auth.waiting": "Menunggu login di browser…",
+  "deeplink.confirm": "Pasang mod ini sekarang?",
+  "deeplink.notFound": "Mod tidak ditemukan atau belum disetujui.",
+  "update.title": "Pembaruan tersedia",
+  "update.available": "OrbSlingers Launcher {version} tersedia. Buka halaman unduhan?",
   "disclaimer": "OrbSlingers tidak berafiliasi dengan pemilik resmi Zuma, Luxor, dan game terkait. Hanya untuk mod buatan fans."
 }

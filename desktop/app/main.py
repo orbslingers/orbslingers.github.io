@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import Qt, QThread, Signal, QTimer
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
@@ -17,6 +17,8 @@ import api
 import core_bridge
 import installer
 import i18n
+import oauth
+import updater
 
 # ---------- theme (matches website: dark + gold/green/blue accents) ----------
 
@@ -118,6 +120,18 @@ class WorkshopTab(QWidget):
         row = self.list.currentRow()
         return self.mods[row] if 0 <= row < len(self.mods) else None
 
+    def select_mod(self, mod):
+        for i, m in enumerate(self.mods):
+            if m.id == mod.id:
+                self.list.setCurrentRow(i)
+                return
+        # Not in list (e.g. pending) — append it so detail shows.
+        self.mods.append(mod)
+        item = QListWidgetItem(f"{mod.title}  —  {mod.game} v{mod.version}")
+        item.setData(Qt.UserRole, mod.id)
+        self.list.addItem(item)
+        self.list.setCurrentRow(len(self.mods) - 1)
+
     def _show_detail(self, row):
         m = self.mods[row] if 0 <= row < len(self.mods) else None
         if not m:
@@ -201,6 +215,18 @@ class SettingsTab(QWidget):
         self.lang_combo.currentIndexChanged.connect(self._lang_changed)
         form.addRow(i18n.tr("settings.lang"), self.lang_combo)
 
+        self.login_btn = QPushButton(i18n.tr("auth.login"))
+        self.login_btn.setObjectName("primary")
+        self.login_btn.clicked.connect(self._login)
+        form.addRow(i18n.tr("auth.title"), self.login_btn)
+        self.user_lbl = QLabel("—")
+        self.user_lbl.setProperty("class", "dim")
+        form.addRow("", self.user_lbl)
+        self.logout_btn = QPushButton(i18n.tr("auth.logout"))
+        self.logout_btn.setObjectName("danger")
+        self.logout_btn.clicked.connect(self._logout)
+        form.addRow("", self.logout_btn)
+
         grp = QGroupBox("OrbSlingers Workshop Launcher")
         grp.setLayout(form)
         lay.addWidget(grp)
@@ -215,7 +241,38 @@ class SettingsTab(QWidget):
         self.saved_lbl.setProperty("class", "accent")
         lay.addWidget(self.saved_lbl)
 
+        self.login_done.connect(self._on_login_done)
         self._load()
+        self._refresh_login_ui()
+
+    def _on_login_done(self, res):
+        self._refresh_login_ui()
+
+    def _refresh_login_ui(self):
+        s = oauth.session()
+        if s:
+            self.user_lbl.setText(f"✓ {s.get('name') or s.get('email')}")
+            self.login_btn.setEnabled(False)
+            self.logout_btn.setEnabled(True)
+        else:
+            self.user_lbl.setText("—")
+            self.login_btn.setEnabled(True)
+            self.logout_btn.setEnabled(False)
+
+    def _login(self):
+        self.login_btn.setEnabled(False)
+        self.user_lbl.setText(i18n.tr("auth.waiting"))
+        def work():
+            res = oauth.login(status_cb=lambda s: None)
+            self.login_done.emit(res)
+        import threading
+        threading.Thread(target=work, daemon=True).start()
+
+    login_done = Signal(object)
+
+    def _logout(self):
+        oauth.logout()
+        self._refresh_login_ui()
 
     def _load(self):
         cfg = api.load_config()
@@ -255,8 +312,11 @@ class SettingsTab(QWidget):
 # ---------- main window ----------
 
 class MainWindow(QMainWindow):
+    update_found = Signal(object)
+
     def __init__(self):
         super().__init__()
+        self.update_found.connect(self._prompt_update)
         self.setWindowTitle(i18n.tr("app.title"))
         self.resize(980, 640)
 
@@ -308,7 +368,9 @@ class MainWindow(QMainWindow):
 
     # ----- actions -----
     def install_selected(self):
-        mod = self.workshop.selected_mod()
+        self.install_mod(self.workshop.selected_mod())
+
+    def install_mod(self, mod):
         gd = self.game_dir()
         if not mod:
             return
@@ -350,6 +412,36 @@ class MainWindow(QMainWindow):
             self.status(f"{i18n.tr('status.error')}: {msg}")
             QMessageBox.critical(self, i18n.tr("app.title"), i18n.tr(key))
 
+    # ----- deep link orbslingers://install?mod=ID -----
+    def handle_deep_link(self, mod_id: str):
+        cfg = api.load_config()
+        try:
+            mod = api.get_mod(cfg.get("apiKey", ""), cfg.get("projectId", "PASTE_PROJECT_ID"), mod_id)
+        except Exception as e:
+            self.status(f"{i18n.tr('status.error')}: {e}")
+            return
+        if not mod:
+            self.status(i18n.tr("deeplink.notFound"))
+            return
+        self.tabs.setCurrentWidget(self.workshop)
+        self.workshop.select_mod(mod)
+        if QMessageBox.question(
+            self, i18n.tr("app.title"),
+            f"{i18n.tr('deeplink.confirm')}\n\n{mod.title} (v{mod.version})",
+        ) == QMessageBox.Yes:
+            self.install_mod(mod)
+
+    # ----- update prompt -----
+    def _prompt_update(self, rel):
+        import webbrowser
+        tag = rel.get("tag", "")
+        if QMessageBox.question(
+            self, i18n.tr("update.title"),
+            i18n.tr("update.available").format(version=tag),
+        ) != QMessageBox.Yes:
+            return
+        webbrowser.open(rel.get("url") or updater.download_page_url())
+
     def uninstall_selected(self):
         mid = self.installed.selected_id()
         gd = self.game_dir()
@@ -371,6 +463,31 @@ class MainWindow(QMainWindow):
         self.status(i18n.tr("status.done") if rc == 0 else i18n.tr("err.restore"))
 
 
+def register_protocol(exe_path: str | None = None) -> bool:
+    """Register orbslingers:// protocol handler in HKCU (no admin needed)."""
+    import winreg
+    if exe_path is None:
+        exe_path = sys.executable if getattr(sys, "frozen", False) else os.path.abspath(sys.argv[0])
+    try:
+        key = winreg.CreateKey(winreg.HKEY_CURRENT_USER,
+                               r"Software\Classes\orbslingers\shell\open\command")
+        winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{exe_path}" "%1"')
+        winreg.CloseKey(key)
+        return True
+    except OSError:
+        return False
+
+
+def parse_deep_link(argv: list) -> str | None:
+    """Return mod ID from 'orbslingers://install?mod=ID' style arg, or None."""
+    import urllib.parse
+    for arg in argv[1:]:
+        if arg.startswith("orbslingers://"):
+            p = urllib.parse.urlparse(arg)
+            return urllib.parse.parse_qs(p.query).get("mod", [None])[0]
+    return None
+
+
 def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
@@ -380,11 +497,25 @@ def main():
     cfg = api.load_config()
     i18n.set_language(cfg.get("language", "id"))
 
-    # Ensure work dir exists.
     os.makedirs(WORK_ROOT, exist_ok=True)
 
     win = MainWindow()
     win.show()
+
+    if "--register-protocol" in sys.argv:
+        print("protocol registered" if register_protocol() else "protocol registration failed")
+
+    deep_mod = parse_deep_link(sys.argv)
+    if deep_mod:
+        QTimer.singleShot(400, lambda: win.handle_deep_link(deep_mod))
+
+    import threading
+    def check_update():
+        rel = updater.check_latest()
+        if rel:
+            win.update_found.emit(rel)
+    threading.Thread(target=check_update, daemon=True).start()
+
     sys.exit(app.exec())
 
 

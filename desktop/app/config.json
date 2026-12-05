@@ -2,5 +2,8 @@
   "apiKey": "PASTE_FIREBASE_WEB_API_KEY",
   "projectId": "PASTE_PROJECT_ID",
   "gameDir": "",
-  "language": "id"
+  "language": "id",
+  "googleClientId": "PASTE_OAUTH_CLIENT_ID.apps.googleusercontent.com",
+  "googleClientSecret": "",
+  "repo": "orbslingers/orbslingers.github.io"
 }

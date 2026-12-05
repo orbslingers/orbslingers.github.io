@@ -5,6 +5,7 @@ import { AuthProvider } from './auth';
 import { CookieBanner } from './components/CookieBanner';
 import { WaveBackground } from './components/WaveBackground';
 import { FollowPrompt } from './components/FollowPrompt';
+import { MusicPlayer } from './components/MusicPlayer';
 import { useT } from './i18n';
 import Home from './pages/Home';
 import Workshop from './pages/Workshop';
@@ -35,8 +36,9 @@ function Shell() {
   return (
     <>
       <WaveBackground />
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <Header />
-      <main>
+      <main id="main-content">
         <MaintenanceGate>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -57,6 +59,7 @@ function Shell() {
       <Footer />
       <CookieBanner />
       <FollowPrompt />
+      <MusicPlayer />
     </>
   );
 }

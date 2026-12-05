@@ -30,6 +30,8 @@ body {
 }
 a { color: var(--accent-3); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* Links inside text blocks must be distinguishable without hover (a11y). */
+p a, li a, .muted a, .note-box a { text-decoration: underline; }
 img { max-width: 100%; }
 h1, h2, h3 { color: var(--text); }
 

@@ -166,7 +166,7 @@ export default function ModDetail() {
       </div>
 
       <div className="form-card" style={{ marginBottom: 18 }}>
-        <h3 style={{ marginTop: 0 }}>{t('common.rating')} — {t('mod.yourRating')}: <Stars value={myRating} onRate={rate} /></h3>
+        <h2 style={{ marginTop: 0 }}>{t('common.rating')} — {t('mod.yourRating')}: <Stars value={myRating} onRate={rate} /></h2>
         <p className="muted" style={{ fontSize: '.85rem' }}>{(mod.ratingAvg ?? 0).toFixed(1)} / 5 · {mod.ratingCount ?? 0} {t('common.rating').toLowerCase()}</p>
       </div>
 

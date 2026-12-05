@@ -28,7 +28,7 @@ export default function Copyright() {
       <p className="muted" style={{ maxWidth: 640 }}>{t('copyright.intro')}</p>
 
       <div className="form-card">
-        <h3 style={{ marginTop: 0 }}>{t('copyright.formTitle')}</h3>
+        <h2 style={{ marginTop: 0 }}>{t('copyright.formTitle')}</h2>
         <div className="field">
           <label>{t('copyright.modUrl')}</label>
           <input
@@ -55,7 +55,7 @@ export default function Copyright() {
       </div>
 
       <div className="form-card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>{t('copyright.altTitle')}</h3>
+        <h2 style={{ marginTop: 0 }}>{t('copyright.altTitle')}</h2>
         <p className="muted" style={{ fontSize: '.9rem' }}>{t('copyright.altText')}</p>
         {s.contactEmail && (
           <p>

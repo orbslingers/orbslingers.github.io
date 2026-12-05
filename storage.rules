@@ -1,0 +1,39 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && (request.auth.token.admin == true
+            || request.auth.token.email == 'kartunisasional@gmail.com');
+    }
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    function isArchiveOrBinary() {
+      return request.resource.contentType.matches('application/zip|application/x-zip-compressed|application/x-rar-compressed|application/x-7z-compressed|application/octet-stream|application/x-msdownload|application/x-dll|application/x-executable')
+        || request.resource.name.matches('.*\\.(zip|rar|7z|exe|dll|pak)$');
+    }
+
+    // Mod files & screenshots uploaded by users under their own folder.
+    match /mods/{userId}/{allPaths=**} {
+      allow read: if true; // downloads are public for approved mods (files are unguessable URLs)
+      allow write: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.size < 110 * 1024 * 1024  // 100 MiB + headroom
+        && (isImage() || isArchiveOrBinary());
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
+    }
+
+    // Site assets managed by admin only.
+    match /site/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /music/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && (request.auth.token.admin == true
+            || request.auth.token.email == 'kartunisasional@gmail.com');
+    }
+
+    // ---------- Public read ----------
+    match /mods/{modId} {
+      allow read: if resource.data.status == 'approved' || isAdmin() ||
+                     (signedIn() && resource.data.authorId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.downloads == 0
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['title','description','tags','version','screenshotUrls']));
+      allow delete: if isAdmin() || (signedIn() && resource.data.authorId == request.auth.uid);
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 2000;
+        allow delete: if isAdmin()
+          || (signedIn() && resource.data.authorId == request.auth.uid);
+        allow update: if false;
+      }
+    }
+
+    match /news/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /messages/{id} {
+      allow create: if true
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 5000;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /reports/{id} {
+      allow create: if signedIn();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /follows/{userId} {
+      // One doc per follower; doc ID = follower's uid.
+      allow read: if true; // follower count is public
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.userId == request.auth.uid;
+      allow delete: if signedIn() && request.auth.uid == userId;
+      allow update: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
+      allow create, update: if (signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(
+             ['displayName','photoURL','fcmTokens','blocked','followPromptDismissed','createdAt','updatedAt']))
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isAdmin();
+      allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /settings/{docId} {
+      allow read: if true;               // site settings are public
+      allow write: if isAdmin();         // ONLY admins can change settings
+    }
+
+  }
+}

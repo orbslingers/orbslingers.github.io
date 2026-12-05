@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { getFirebase } from '../firebase';
+import { useAuth } from '../auth';
+import { useT } from '../i18n';
+import { EmptyState, Loading } from '../components/ui';
+
+interface Mod { id: string; title: string; game: string; status?: string; }
+
+export default function Profile() {
+  const { t } = useT();
+  const { user, loading: authLoading, login, logout } = useAuth();
+  const [mods, setMods] = useState<Mod[] | null>(null);
+
+  useEffect(() => {
+    const fb = getFirebase();
+    if (!fb || !user) { setMods(null); return; }
+    getDocs(query(collection(fb.db, 'mods'), where('authorId', '==', user.uid)))
+      .then((snap) => setMods(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Mod, 'id'>) }))))
+      .catch(() => setMods([]));
+  }, [user]);
+
+  if (authLoading || (user && mods === null && !getFirebase())) return <Loading />;
+
+  if (!user) {
+    return (
+      <div className="container section" style={{ maxWidth: 520, textAlign: 'center' }}>
+        <div className="form-card">
+          <div style={{ fontSize: '3rem' }}>👤</div>
+          <h1 style={{ margin: '8px 0' }}>{t('profile.title')}</h1>
+          <p className="muted">{t('upload.loginRequired')}</p>
+          <button className="btn btn-primary" onClick={login}>{t('nav.login')}</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container section" style={{ maxWidth: 860 }}>
+      <div className="form-card" style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+        {user.photoURL ? <img src={user.photoURL} alt="" className="avatar" style={{ width: 64, height: 64 }} /> : <span className="avatar-fallback" style={{ width: 64, height: 64, fontSize: '1.4rem' }}>{(user.displayName ?? '?')[0]}</span>}
+        <div style={{ flex: 1 }}>
+          <h1 style={{ margin: 0 }}>{user.displayName ?? 'User'}</h1>
+          <p className="muted" style={{ margin: '4px 0' }}>{user.email}</p>
+        </div>
+        <button className="btn btn-sm" onClick={logout}>{t('nav.logout')}</button>
+      </div>
+
+      <h2 style={{ marginTop: 30 }}>{t('profile.myMods')}</h2>
+      {mods === null ? <Loading /> : mods.length === 0 ? <EmptyState text={t('profile.noMods')} /> : (
+        <div className="grid grid-mods">
+          {mods.map((m) => (
+            <Link to={`/workshop/${m.id}`} className="card" key={m.id}>
+              <div className="card-body">
+                <h3 className="card-title">{m.title}</h3>
+                <div className="card-meta">
+                  <span className="tag green">{m.game}</span>
+                  {m.status && <span className={`badge ${m.status}`}>{t(`admin.${m.status}`)}</span>}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

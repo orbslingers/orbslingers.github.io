@@ -5,6 +5,7 @@ import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
 import { EmptyState, Loading, Stars } from '../components/ui';
+import { LEGAL_UPDATED } from '../legal/id';
 
 interface Mod {
   id: string;
@@ -74,6 +75,10 @@ export default function Workshop() {
       <h1 style={{ fontSize: '2rem' }}>{t('workshop.title')}</h1>
       <p className="muted" style={{ maxWidth: 720 }}>{t('workshop.subtitle')}</p>
       <p className="note-box" style={{ maxWidth: 720 }}>{t('workshop.disclaimer')}</p>
+      <p className="muted" style={{ fontSize: '.8rem', maxWidth: 720 }}>
+        {t('legal.lastUpdated')}: {s.legal?.updated || LEGAL_UPDATED} ·{' '}
+        <Link to="/terms">{t('legal.terms')}</Link> · <Link to="/privacy">{t('legal.privacy')}</Link>
+      </p>
 
       <div className="toolbar">
         <input type="search" placeholder={t('workshop.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t('common.search')} />

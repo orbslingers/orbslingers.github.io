@@ -23,6 +23,11 @@ export interface SiteSettings {
   cookieText: string;
   privacyText: string;
   termsText: string;
+  legal?: {
+    privacy?: Record<string, string>;
+    terms?: Record<string, string>;
+    updated?: string;
+  };
   waveEnabled: boolean;
   waveSpeed: number;
   waveColors: string[];

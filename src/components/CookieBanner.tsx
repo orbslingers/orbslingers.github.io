@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
 
@@ -47,6 +48,9 @@ export function CookieBanner() {
       <div className="cookie-inner">
         <div className="cookie-text">
           <strong>🍪 {t('cookies.title')}</strong> — {s.cookieText || t('cookies.text')}
+          {' '}<Link to="/privacy" onClick={() => setVisible(false)}>{t('legal.privacy')}</Link>
+          {' · '}
+          <Link to="/terms" onClick={() => setVisible(false)}>{t('legal.terms')}</Link>
         </div>
         <div className="cookie-actions">
           <button className="btn btn-primary btn-sm" onClick={() => choose({ preferences: true, analytics: true })}>{t('cookies.acceptAll')}</button>

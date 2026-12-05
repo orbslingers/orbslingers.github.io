@@ -25,10 +25,11 @@ service cloud.firestore {
         && request.resource.data.downloads == 0
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 120
-        // Mod file must live in Firebase Storage (prevents pointing at arbitrary hosts).
+        // Mod file must live in OUR Supabase Storage project (public object URL).
+        // TODO: replace PASTE_PROJECT_REF with the real project ref once known.
         && request.resource.data.fileUrl is string
         && request.resource.data.fileUrl.size() <= 2048
-        && request.resource.data.fileUrl.matches('https://(firebasestorage|storage)\\.googleapis\\.com/.*')
+        && request.resource.data.fileUrl.matches('https://PASTE_PROJECT_REF\\.supabase\\.co/storage/v1/object/public/(mods|screenshots)/.*')
         && request.resource.data.sha256 is string
         && request.resource.data.sha256.size() == 64
         // Script extensions banned for everyone; executables admin-only.

@@ -167,7 +167,7 @@ via loopback OAuth, daftar mod, download, auto-update). Deep link `orbslingers:/
 │   ├── settings.tsx           ← settings situs (Firestore settings/site)
 │   ├── firebase.ts, config.ts
 │   └── theme.css              ← tema gelap + CSS vars (warna aksen dari admin)
-├── firestore.rules / storage.rules / firestore.indexes.json
+├── firestore.rules / firestore.indexes.json / supabase/storage-policies.sql
 └── .github/workflows/deploy.yml
 ```
 
@@ -175,9 +175,11 @@ via loopback OAuth, daftar mod, download, auto-update). Deep link `orbslingers:/
 
 - **React + TS + Vite** (bukan Vue/plain): modular untuk fitur Firestore yang akan
   berkembang; build output tetap statis murni untuk GitHub Pages.
-- **Firebase Storage** untuk file mod (bukan Supabase): satu platform dengan
-  Auth/Firestore, rules keamanan terintegrasi, free tier 5 GB, dan launcher nanti
-  cukup pakai Firebase Auth token yang sama.
+- **Supabase Storage** untuk file mod & screenshot (bukan Firebase Storage):
+  project Firebase tetap di Spark (gratis) — Firebase Storage kini mensyaratkan
+  Blaze. Login tetap Firebase; Supabase pakai **Third-Party Auth (Firebase)**
+  sehingga RLS bucket bisa memeriksa `auth.uid()`. Setup & SQL policies ada di
+  `supabase/storage-policies.sql`. Hanya anon key + project URL yang publik.
 - **Firestore `settings/site`** sebagai sumber kebenaran konfigurasi situs —
   semua yang bisa diubah admin tersimpan di satu dokumen, dibaca publik.
 - **Admin = custom claim**, bukan email hardcode di klien; email admin tetap ada

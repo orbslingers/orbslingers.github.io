@@ -152,9 +152,19 @@ def get_mod(api_key: str, project_id: str, mod_id: str) -> Mod | None:
 
 
 def download_mod(mod: Mod, dest_path: str, progress_cb=None) -> None:
-    """Download mod.fileUrl to dest_path with optional progress callback (0-100)."""
+    """Download mod.fileUrl to dest_path with optional progress callback (0-100).
+
+    Only https URLs on OUR Supabase project are allowed — prevents a forged
+    mod doc from making the launcher fetch arbitrary hosts.
+    """
     if not mod.file_url:
         raise RuntimeError("no fileUrl")
+    cfg = load_config()
+    supa = (cfg.get("supabaseUrl") or "").rstrip("/")
+    if not supa.lower().startswith("https://"):
+        raise RuntimeError("supabaseUrl")
+    if not mod.file_url.lower().startswith(supa.lower() + "/"):
+        raise RuntimeError("fileUrl_domain")
     with requests.get(mod.file_url, stream=True, timeout=60) as r:
         r.raise_for_status()
         total = int(r.headers.get("content-length", 0))

@@ -73,7 +73,8 @@ Edit `desktop/app/config.json`:
   "language": "id",
   "googleClientId": "<OAuth client ID — lihat bawah>",
   "googleClientSecret": "",
-  "repo": "orbslingers/orbslingers.github.io"
+  "repo": "orbslingers/orbslingers.github.io",
+  "supabaseUrl": "https://<project-ref>.supabase.co"
 }
 ```
 
@@ -81,6 +82,8 @@ Edit `desktop/app/config.json`:
 - `gameDir`: pilih via tombol **Pilih Folder…** atau deteksi otomatis (🔍).
 - `language`: `id` atau `en`.
 - `repo`: repo GitHub tempat Releases disimpan (default repo website ini).
+- `supabaseUrl`: URL project Supabase (file mod disimpan di Supabase Storage;
+  launcher menolak unduhan dari domain lain).
 
 ## Login Google (loopback OAuth)
 

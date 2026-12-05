@@ -3,7 +3,7 @@ import {
   collection, collectionGroup, getDocs, query, where, orderBy, limit,
   updateDoc, doc, deleteDoc, serverTimestamp,
 } from 'firebase/firestore';
-import { getStorage, ref as sRef, deleteObject } from 'firebase/storage';
+import { removeObject } from '../../supabase';
 import { getFirebase } from '../../firebase';
 import { useT } from '../../i18n';
 import { Loading } from '../ui';
@@ -64,12 +64,9 @@ export function ModerationTab() {
   const removeMod = async (m: Mod) => {
     const fb = getFirebase();
     if (!fb) return;
-    // Best-effort storage cleanup for the primary file.
+    // Best-effort storage cleanup for the primary file (Supabase Storage).
     if (m.fileUrl) {
-      try {
-        const path = decodeURIComponent(m.fileUrl.split('/o/')[1]?.split('?')[0] ?? '');
-        if (path) await deleteObject(sRef(getStorage(fb.app), path));
-      } catch { /* orphaned file — non-fatal */ }
+      try { await removeObject(m.fileUrl); } catch { /* orphaned file — non-fatal */ }
     }
     await deleteDoc(doc(fb.db, 'mods', m.id));
     load();

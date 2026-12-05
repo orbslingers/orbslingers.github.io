@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { getFirebase } from '../firebase';
+import { getSupabase, getSupabaseUid, publicObjectUrl } from '../supabase';
 import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
@@ -16,7 +16,7 @@ const EXEC_EXT = ['.exe', '.dll', '.msi', '.scr', '.com', '.pif'];
 const SCRIPT_EXT = ['.bat', '.cmd', '.ps1', '.vbs', '.js', '.jse', '.wsf', '.wsh',
   '.hta', '.reg', '.lnk', '.sct', '.inf', '.cpl', '.msc'];
 const IMG_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'];
-const MAX_SIZE = 100 * 1024 * 1024;
+const MAX_SIZE = 50 * 1024 * 1024; // Supabase free tier: 50 MB per file
 
 const extOf = (name: string) => '.' + (name.split('.').pop() ?? '').toLowerCase();
 
@@ -77,18 +77,25 @@ export default function UploadMod() {
     setBusy(true);
     setError('');
     try {
+      const sb = getSupabase();
+      const suid = await getSupabaseUid();
+      if (!sb || !suid) throw new Error('supabase session missing');
+      const safeName = (n: string) => n.replace(/[^\w.\-]+/g, '_');
+
       const screenshotUrls: string[] = [];
       for (let i = 0; i < (shots?.length ?? 0); i++) {
         const f = shots![i];
-        const r = ref(fb.storage, `mods/${user.uid}/${Date.now()}-shot-${i}-${f.name}`);
-        await uploadBytes(r, f);
-        screenshotUrls.push(await getDownloadURL(r));
+        const path = `${suid}/${Date.now()}-shot-${i}-${safeName(f.name)}`;
+        const up = await sb.storage.from('screenshots').upload(path, f);
+        if (up.error) throw up.error;
+        screenshotUrls.push(publicObjectUrl('screenshots', path));
       }
       // Primary mod file: store first file; multi-file packs should be zipped by uploader.
       const main = modFiles[0];
-      const r = ref(fb.storage, `mods/${user.uid}/${Date.now()}-${main.name}`);
-      await uploadBytes(r, main);
-      const fileUrl = await getDownloadURL(r);
+      const mpath = `${suid}/${Date.now()}-${safeName(main.name)}`;
+      const mup = await sb.storage.from('mods').upload(mpath, main);
+      if (mup.error) throw mup.error;
+      const fileUrl = publicObjectUrl('mods', mpath);
       const sha256 = await sha256Hex(main).catch(() => '');
 
       await addDoc(collection(fb.db, 'mods'), {

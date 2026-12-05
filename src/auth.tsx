@@ -5,6 +5,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { getFirebase } from './firebase';
+import { syncSupabaseSession } from './supabase';
 import { config } from './config';
 
 interface AuthCtx {
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return onAuthStateChanged(fb.auth, async (u) => {
       setUser(u);
       setLoading(false);
+      void syncSupabaseSession(u);
       if (!u) { setIsAdmin(false); return; }
       // Sync a public profile doc (display name/photo for comments & follows).
       try {
@@ -64,6 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
   const logout = async () => {
     const fb = getFirebase();
+    void syncSupabaseSession(null);
     if (fb) await signOut(fb.auth);
   };
 

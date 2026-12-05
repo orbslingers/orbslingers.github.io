@@ -82,7 +82,7 @@
   "upload.exeAdminOnly": "File executable (.exe/.dll/...) hanya untuk upload admin.",
   "upload.exeAck": "Saya memahami mod ini mengandung file executable dan bertanggung jawab atasnya.",
   "upload.exeAckRequired": "Centang peringatan file executable sebelum mengirim.",
-  "upload.fileSizeError": "File terlalu besar (maks 100 MB per file).",
+  "upload.fileSizeError": "File terlalu besar (maks 50 MB per file).",
   "auth.signedInAs": "Masuk sebagai",
   "auth.welcome": "Selamat datang kembali",
   "auth.followPrompt": "Follow OrbSlingers untuk menerima notifikasi mod baru, update game, dan pengumuman.",

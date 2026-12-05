@@ -12,8 +12,14 @@ export interface FirebaseConfig {
   vapidKey?: string;
 }
 
+export interface SupabaseConfig {
+  url: string;
+  anonKey: string;
+}
+
 export interface OrbConfig {
   firebase: FirebaseConfig;
+  supabase: SupabaseConfig;
   adminEmail: string;
   siteUrl: string;
 }
@@ -33,6 +39,7 @@ const fallback: OrbConfig = {
     messagingSenderId: '',
     appId: '',
   },
+  supabase: { url: '', anonKey: '' },
   adminEmail: 'kartunisasional@gmail.com',
   siteUrl: 'https://orbslingers.github.io',
 };
@@ -41,6 +48,7 @@ export const config: OrbConfig = {
   ...fallback,
   ...(window.ORBSLINGERS_CONFIG ?? {}),
   firebase: { ...fallback.firebase, ...(window.ORBSLINGERS_CONFIG?.firebase ?? {}) },
+  supabase: { ...fallback.supabase, ...(window.ORBSLINGERS_CONFIG?.supabase ?? {}) },
 };
 
 const isPlaceholder = (v?: string) => !v || v.startsWith('PASTE') || v.includes('YOUR_');
@@ -50,4 +58,9 @@ export const isFirebaseConfigured = Boolean(
   && !isPlaceholder(config.firebase.projectId)
   && !isPlaceholder(config.firebase.appId)
   && !isPlaceholder(config.firebase.authDomain),
+);
+
+export const isSupabaseConfigured = Boolean(
+  !isPlaceholder(config.supabase.url)
+  && !isPlaceholder(config.supabase.anonKey),
 );

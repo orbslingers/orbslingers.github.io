@@ -16,5 +16,11 @@ self.ORBSLINGERS_CONFIG = {
     measurementId: "", // optional
     vapidKey: "BGn6FZKu8ST8wlcvTWj-GBggoF7WE8YJbxfHFZPgtkUrQ-8YEHibVwe4hAM7WWc3vkEmVaanmqtf20C7YZueags",       // Web Push (FCM) public key
   },
+  // Supabase Storage (mod files & screenshots). Public values only —
+  // NEVER put the service_role key here.
+  supabase: {
+    url: "PASTE_SUPABASE_PROJECT_URL",      // e.g. https://abcdefgh.supabase.co
+    anonKey: "PASTE_SUPABASE_ANON_KEY",     // Settings -> API -> anon public key
+  },
   adminEmail: "kartunisasional@gmail.com",
 };

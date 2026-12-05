@@ -82,7 +82,7 @@
   "upload.exeAdminOnly": "Executable files (.exe/.dll/...) are restricted to admin uploads.",
   "upload.exeAck": "I understand this mod contains executable files and take responsibility for it.",
   "upload.exeAckRequired": "Please confirm the executable-file warning before submitting.",
-  "upload.fileSizeError": "File is too large (max 100 MB per file).",
+  "upload.fileSizeError": "File is too large (max 50 MB per file).",
   "auth.signedInAs": "Signed in as",
   "auth.welcome": "Welcome back",
   "auth.followPrompt": "Follow OrbSlingers to receive notifications about new mods, game updates and announcements.",

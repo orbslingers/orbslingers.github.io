@@ -12,3 +12,8 @@ ui-debug.log
 .devin/
 
 *.tsbuildinfo
+
+# desktop build artifacts
+desktop/**/build/
+desktop/**/__pycache__/
+*.pyc

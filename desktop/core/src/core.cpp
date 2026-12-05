@@ -272,14 +272,20 @@ static int restore_backups(const fs::path& game, const std::string& id, bool rem
     if (!read_manifest(game, id, m)) return -1;
     fs::path bdir = backup_dir(game, id);
 
+    auto safe_rel = [](const std::string& relu) {
+        return !relu.empty() && relu.find("..") == std::string::npos
+            && relu.front() != '/' && relu.find(':') == std::string::npos;
+    };
     if (remove_installed) {
         for (const auto& relu : m.files) {
+            if (!safe_rel(relu)) continue;
             fs::path dst = game / u8(relu.c_str());
             std::error_code ec;
             fs::remove(dst, ec);
         }
     }
     for (const auto& relu : m.backed) {
+        if (!safe_rel(relu)) continue;
         fs::path bak = bdir / u8(relu.c_str());
         fs::path dst = game / u8(relu.c_str());
         std::error_code ec;

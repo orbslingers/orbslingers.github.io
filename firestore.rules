@@ -24,16 +24,24 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && request.resource.data.downloads == 0
         && request.resource.data.title is string
-        && request.resource.data.title.size() <= 120;
+        && request.resource.data.title.size() <= 120
+        // Mod file must live in Firebase Storage (prevents pointing at arbitrary hosts).
+        && request.resource.data.fileUrl is string
+        && request.resource.data.fileUrl.size() <= 2048
+        && request.resource.data.fileUrl.matches('https://(firebasestorage|storage)\\.googleapis\\.com/.*')
+        && request.resource.data.sha256 is string
+        && request.resource.data.sha256.size() == 64;
       allow update: if isAdmin()
         || (signedIn() && resource.data.authorId == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['title','description','tags','version','screenshotUrls']))
-        // Download counter: anyone may increment by exactly 1.
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
+        // Download counter: signed-in users may increment by exactly 1.
+        || (signedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
             && request.resource.data.downloads == resource.data.downloads + 1)
         // Rating aggregates: recomputed client-side from ratings subcollection.
-        || (request.resource.data.diff(resource.data).affectedKeys()
+        || (signedIn()
+            && request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['ratingSum','ratingCount','ratingAvg']));
       allow delete: if isAdmin() || (signedIn() && resource.data.authorId == request.auth.uid);
 

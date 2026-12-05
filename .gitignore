@@ -17,3 +17,6 @@ ui-debug.log
 desktop/**/build/
 desktop/**/__pycache__/
 *.pyc
+desktop/app/orbslingers_core.dll
+desktop/dist/
+desktop/app/dist/

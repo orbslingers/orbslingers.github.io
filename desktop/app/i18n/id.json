@@ -31,6 +31,7 @@
   "err.noCore": "Library inti (orbslingers_core.dll) tidak ditemukan. Build desktop/core dulu atau letakkan DLL di samping launcher.",
   "err.noGameDir": "Pilih folder game terlebih dahulu.",
   "err.hashMismatch": "Hash SHA-256 tidak cocok — file mungkin rusak atau dimodifikasi. Pemasangan dibatalkan.",
+  "err.noHash": "Mod ini tidak memiliki hash SHA-256 — pemasangan ditolak demi keamanan.",
   "err.download": "Gagal mengunduh file mod.",
   "err.install": "Gagal memasang mod.",
   "err.uninstall": "Gagal mencopot mod.",

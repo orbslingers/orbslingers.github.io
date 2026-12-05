@@ -407,6 +407,7 @@ class MainWindow(QMainWindow):
         else:
             key = {
                 "hash_mismatch": "err.hashMismatch",
+                "no_hash": "err.noHash",
                 "bad_zip": "err.download",
             }.get(msg, "err.install")
             self.status(f"{i18n.tr('status.error')}: {msg}")
@@ -469,6 +470,10 @@ def register_protocol(exe_path: str | None = None) -> bool:
     if exe_path is None:
         exe_path = sys.executable if getattr(sys, "frozen", False) else os.path.abspath(sys.argv[0])
     try:
+        base = winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\orbslingers")
+        winreg.SetValueEx(base, "", 0, winreg.REG_SZ, "URL:OrbSlingers Protocol")
+        winreg.SetValueEx(base, "URL Protocol", 0, winreg.REG_SZ, "")
+        winreg.CloseKey(base)
         key = winreg.CreateKey(winreg.HKEY_CURRENT_USER,
                                r"Software\Classes\orbslingers\shell\open\command")
         winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{exe_path}" "%1"')

@@ -100,9 +100,13 @@ class _PyCore:
         bdir = cls._backup(game, mid)
         if remove_installed:
             for rel in files:
+                if ".." in rel.split("/") or rel.startswith("/") or ":" in rel[:2]:
+                    continue
                 try: os.remove(os.path.join(game, *rel.split("/")))
                 except OSError: pass
         for rel in backed:
+            if ".." in rel.split("/") or rel.startswith("/") or ":" in rel[:2]:
+                continue
             bp = os.path.join(bdir, *rel.split("/"))
             dp = os.path.join(game, *rel.split("/"))
             if os.path.exists(bp):
@@ -207,24 +211,23 @@ def install_mod(mod, game_dir: str, work_root: str, progress_cb=None):
         import api
         api.download_mod(mod, zip_path, progress_cb=lambda p: progress_cb(f"downloading:{p}") if progress_cb else None)
 
-        # SHA-256 verification is MANDATORY — refuse on mismatch.
-        if mod.sha256:
-            if progress_cb: progress_cb("verifying")
-            actual = sha256_file(zip_path)
-            if actual.lower() != mod.sha256.lower():
-                return False, "hash_mismatch"
-        else:
-            # No hash on record: still compute for manifest/logging but allow install
-            # only if the site provided none (older mods). Policy: allow, warn upstream.
-            pass
+        # SHA-256 verification is MANDATORY — refuse on mismatch OR missing hash.
+        if not mod.sha256:
+            return False, "no_hash"
+        if progress_cb: progress_cb("verifying")
+        actual = sha256_file(zip_path)
+        if actual.lower() != mod.sha256.lower():
+            return False, "hash_mismatch"
 
         if progress_cb: progress_cb("installing")
         extract_dir = tempfile.mkdtemp(prefix="osex_", dir=work_root)
         try:
             with zipfile.ZipFile(zip_path) as z:
-                # Guard against zip-slip.
+                # Guard against zip-slip (normalize separators first).
                 for n in z.namelist():
-                    if n.startswith("/") or ".." in n.replace("\\", "/").split("/"):
+                    norm = n.replace("\\", "/")
+                    if (norm.startswith("/") or norm.startswith("//")
+                            or ".." in norm.split("/") or ":" in norm.split("/")[0]):
                         return False, "bad_zip"
                 z.extractall(extract_dir)
             # If the zip contains a single top-level folder, install its contents.

@@ -13,6 +13,20 @@ shooter/arcade lain.
 
 ## 1. Setup Firebase (langkah demi langkah)
 
+### Checklist cepat
+
+- [ ] 1. Buat project di https://console.firebase.google.com (nama: `orbslingers`)
+- [ ] 2. Authentication → Sign-in method → enable **Google**
+- [ ] 3. Firestore Database → Create database (Production mode)
+- [ ] 4. Storage → Get started (Production mode)
+- [ ] 5. Project Settings → Your apps → `</>` Web app → copy config
+- [ ] 6. Cloud Messaging → Web Push certificates → **Generate key pair** (VAPID)
+- [ ] 7. Isi `public/config.js` dengan config + `vapidKey` + `adminEmail`
+- [ ] 8. `firebase login` lalu `firebase deploy --only firestore:rules,firestore:indexes,storage`
+- [ ] 9. (Opsional, untuk push sungguhan) `cd functions && npm install` → `firebase deploy --only functions`
+- [ ] 10. Jadikan `kartunisasional@gmail.com` admin (custom claim — lihat §2)
+- [ ] 11. Commit `public/config.js` → GitHub Actions auto-deploy
+
 ### 1.1 Buat project
 
 1. Buka https://console.firebase.google.com → **Add project** → nama mis. `orbslingers`.

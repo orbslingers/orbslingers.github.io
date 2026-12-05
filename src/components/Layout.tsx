@@ -26,6 +26,7 @@ export function Footer() {
             <Link to="/">{t('nav.home')}</Link>
             <Link to="/workshop">{t('nav.workshop')}</Link>
             <Link to="/news">{t('nav.news')}</Link>
+            <Link to="/download">{t('nav.download')}</Link>
           </div>
           <div>
             <h4>{t('nav.about')}</h4>

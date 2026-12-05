@@ -16,6 +16,7 @@ import News from './pages/News';
 import Contact from './pages/Contact';
 import Profile from './pages/Profile';
 import Legal from './pages/Legal';
+import Download from './pages/Download';
 import Admin from './pages/Admin';
 
 function MaintenanceGate({ children }: { children: React.ReactNode }) {
@@ -51,6 +52,7 @@ function Shell() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/privacy" element={<Legal kind="privacy" />} />
             <Route path="/terms" element={<Legal kind="terms" />} />
+            <Route path="/download" element={<Download />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<Home />} />
           </Routes>

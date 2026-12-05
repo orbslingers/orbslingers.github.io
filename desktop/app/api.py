@@ -39,6 +39,7 @@ class Mod:
     file_size: int = 0
     sha256: str = ""
     status: str = ""
+    contains_executables: bool = False
 
 
 def load_config() -> dict:
@@ -105,6 +106,7 @@ def _doc_to_mod(doc: dict) -> Mod:
         file_size=_scalar(fields.get("fileSize")) or 0,
         sha256=_scalar(fields.get("sha256")) or "",
         status=_scalar(fields.get("status")) or "",
+        contains_executables=bool(_scalar(fields.get("containsExecutables"))),
     )
 
 

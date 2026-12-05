@@ -7,8 +7,18 @@ import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
 
-const ALLOWED_EXT = ['.zip', '.rar', '.7z', '.exe', '.dll', '.pak', '.png', '.jpg', '.jpeg', '.webp', '.gif'];
+// Safe types: archives + game assets/data only.
+const SAFE_EXT = ['.zip', '.rar', '.7z', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.tga',
+  '.ogg', '.mp3', '.wav', '.xml', '.txt', '.dat', '.json', '.lua', '.cfg', '.ini', '.csv', '.pak'];
+// Executables: admin-only mods (e.g. patchers), flagged containsExecutables.
+const EXEC_EXT = ['.exe', '.dll', '.msi', '.scr', '.com', '.pif'];
+// Scripts: banned for EVERYONE, including admins.
+const SCRIPT_EXT = ['.bat', '.cmd', '.ps1', '.vbs', '.js', '.jse', '.wsf', '.wsh',
+  '.hta', '.reg', '.lnk', '.sct', '.inf', '.cpl', '.msc'];
+const IMG_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'];
 const MAX_SIZE = 100 * 1024 * 1024;
+
+const extOf = (name: string) => '.' + (name.split('.').pop() ?? '').toLowerCase();
 
 async function sha256Hex(file: File): Promise<string> {
   const buf = await file.arrayBuffer();
@@ -19,7 +29,7 @@ async function sha256Hex(file: File): Promise<string> {
 export default function UploadMod() {
   const { t } = useT();
   const s = useSettings();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [title, setTitle] = useState('');
   const [game, setGame] = useState(s.games[0] ?? '');
   const [version, setVersion] = useState('1.0');
@@ -30,14 +40,27 @@ export default function UploadMod() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [hasExec, setHasExec] = useState(false);
+  const [exeAck, setExeAck] = useState(false);
 
   const fb = getFirebase();
 
-  const validateFiles = (files: FileList | null): string | null => {
+  const validateModFiles = (files: FileList | null): string | null => {
     if (!files) return null;
     for (const f of Array.from(files)) {
-      const ext = '.' + (f.name.split('.').pop() ?? '').toLowerCase();
-      if (!ALLOWED_EXT.includes(ext)) return t('upload.fileTypeError');
+      const ext = extOf(f.name);
+      if (SCRIPT_EXT.includes(ext)) return t('upload.fileTypeError');
+      if (EXEC_EXT.includes(ext) && !isAdmin) return t('upload.exeAdminOnly');
+      if (!SAFE_EXT.includes(ext) && !EXEC_EXT.includes(ext)) return t('upload.fileTypeError');
+      if (f.size > MAX_SIZE) return t('upload.fileSizeError');
+    }
+    return null;
+  };
+
+  const validateShots = (files: FileList | null): string | null => {
+    if (!files) return null;
+    for (const f of Array.from(files)) {
+      if (!IMG_EXT.includes(extOf(f.name))) return t('upload.fileTypeError');
       if (f.size > MAX_SIZE) return t('upload.fileSizeError');
     }
     return null;
@@ -46,8 +69,9 @@ export default function UploadMod() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fb || !user) { setError(t('upload.loginRequired')); return; }
-    const fileErr = validateFiles(modFiles) ?? validateFiles(shots);
+    const fileErr = validateModFiles(modFiles) ?? validateShots(shots);
     if (fileErr) { setError(fileErr); return; }
+    if (hasExec && isAdmin && !exeAck) { setError(t('upload.exeAckRequired')); return; }
     if (!title.trim() || !modFiles || modFiles.length === 0) { setError(t('common.error')); return; }
 
     setBusy(true);
@@ -81,6 +105,7 @@ export default function UploadMod() {
         fileName: main.name,
         fileSize: main.size,
         sha256,
+        containsExecutables: hasExec && isAdmin,
         downloads: 0,
         ratingSum: 0,
         ratingCount: 0,
@@ -151,9 +176,21 @@ export default function UploadMod() {
         </div>
         <div className="field">
           <label htmlFor="u-files">{t('upload.fieldFiles')} *</label>
-          <input id="u-files" type="file" multiple required onChange={(e) => setModFiles(e.target.files)} />
+          <input id="u-files" type="file" multiple required onChange={(e) => {
+            setModFiles(e.target.files);
+            setHasExec(Array.from(e.target.files ?? []).some((f) => EXEC_EXT.includes(extOf(f.name))));
+            setExeAck(false);
+          }} />
           <small className="muted">{t('upload.fileTypeError')} {t('upload.fileSizeError')}</small>
         </div>
+        {hasExec && isAdmin && (
+          <div className="field">
+            <label className="note-box" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', background: 'rgba(255,93,108,.08)', display: 'block' }}>
+              <input type="checkbox" checked={exeAck} onChange={(e) => setExeAck(e.target.checked)} />{' '}
+              {t('upload.exeAck')}
+            </label>
+          </div>
+        )}
         <div className="field">
           <label htmlFor="u-shots">{t('upload.fieldScreenshots')}</label>
           <input id="u-shots" type="file" multiple accept="image/*" onChange={(e) => setShots(e.target.files)} />

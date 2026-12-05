@@ -30,7 +30,14 @@ service cloud.firestore {
         && request.resource.data.fileUrl.size() <= 2048
         && request.resource.data.fileUrl.matches('https://(firebasestorage|storage)\\.googleapis\\.com/.*')
         && request.resource.data.sha256 is string
-        && request.resource.data.sha256.size() == 64;
+        && request.resource.data.sha256.size() == 64
+        // Script extensions banned for everyone; executables admin-only.
+        && !request.resource.data.fileName.lower()
+             .matches('.*\\.(bat|cmd|ps1|vbs|js|jse|wsf|wsh|hta|reg|lnk|sct|inf|cpl|msc)$')
+        && (isAdmin()
+            || !request.resource.data.fileName.lower()
+                 .matches('.*\\.(exe|dll|msi|scr|com|pif)$'))
+        && (!request.resource.data.get('containsExecutables', false) || isAdmin());
       allow update: if isAdmin()
         || (signedIn() && resource.data.authorId == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()

@@ -190,6 +190,12 @@ antivirus.
 
 - Auto-extract hanya untuk arsip **.zip**. Mod `.rar`/`.7z` perlu diekstrak
   manual dulu (atau dipaketkan ulang sebagai .zip oleh pembuat mod).
+- **Tipe file dibatasi**: hanya arsip & aset game (.zip/.rar/.7z, gambar,
+  .ogg/.mp3/.wav, .xml/.txt/.dat/.json/.lua/.cfg/.ini/.csv/.pak). File
+  executable (.exe/.dll/.msi/dll) hanya untuk mod ber-flag
+  `containsExecutables` (upload admin, dengan checkbox konfirmasi) — launcher
+  menampilkan peringatan sebelum memasang. File script (.bat/.ps1/.vbs/.js/
+  dll.) **ditolak untuk semua orang**, termasuk di dalam arsip mod.
 - Login Google memakai OAuth Client ID **Desktop app** sendiri (bukan
   kredensial Firebase); token disimpan lokal di `config.json`.
 - Versi saat ini: lihat `VERSION` di `desktop/app/updater.py`.

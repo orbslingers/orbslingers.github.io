@@ -7,12 +7,20 @@ service firebase.storage {
         && (request.auth.token.admin == true
             || request.auth.token.email == 'kartunisasional@gmail.com');
     }
-    function isImage() {
-      return request.resource.contentType.matches('image/.*');
+    // Archives + game asset/data files — allowed for all users.
+    function hasSafeExt() {
+      return request.resource.name.lower().matches(
+        '.*\\.(zip|rar|7z|png|jpe?g|webp|gif|bmp|tga|ogg|mp3|wav|xml|txt|dat|json|lua|cfg|ini|csv|pak)$');
     }
-    function isArchiveOrBinary() {
-      return request.resource.contentType.matches('application/zip|application/x-zip-compressed|application/x-rar-compressed|application/x-7z-compressed|application/octet-stream|application/x-msdownload|application/x-dll|application/x-executable')
-        || request.resource.name.matches('.*\\.(zip|rar|7z|exe|dll|pak)$');
+    // Executables — admin uploads only (flagged mods).
+    function hasExecExt() {
+      return request.resource.name.lower().matches('.*\\.(exe|dll|msi|scr|com|pif)$');
+    }
+    // Script extensions (bat/cmd/ps1/vbs/js/...) match neither list -> denied for everyone.
+    function isImage() {
+      // svg excluded: can carry scripts.
+      return request.resource.contentType.matches('image/.*')
+        && request.resource.contentType != 'image/svg+xml';
     }
 
     // Mod files & screenshots uploaded by users under their own folder.
@@ -21,7 +29,7 @@ service firebase.storage {
       allow write: if signedIn()
         && request.auth.uid == userId
         && request.resource.size < 110 * 1024 * 1024  // 100 MiB + headroom
-        && (isImage() || isArchiveOrBinary());
+        && (hasSafeExt() || isImage() || (isAdmin() && hasExecExt()));
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
     }
 

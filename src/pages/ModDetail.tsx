@@ -29,6 +29,7 @@ interface Mod {
   fileName?: string;
   fileSize?: number;
   sha256?: string;
+  containsExecutables?: boolean;
   createdAt?: unknown;
 }
 interface Comment { id: string; authorId?: string; authorName: string; authorPhoto?: string; text: string; createdAt?: unknown; }
@@ -160,6 +161,11 @@ export default function ModDetail() {
           </p>
           <p style={{ whiteSpace: 'pre-wrap' }}>{mod.description}</p>
           {mod.sha256 && <p className="muted" style={{ fontSize: '.75rem', wordBreak: 'break-all' }}>SHA-256: {mod.sha256}</p>}
+          {mod.containsExecutables && (
+            <p className="note-box" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', background: 'rgba(255,93,108,.08)', fontSize: '.85rem' }}>
+              ⚠ {t('mod.exeWarning')}
+            </p>
+          )}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <button className="btn btn-primary" onClick={download}>⬇ {t('common.download')} {mod.fileName ? `(${mod.fileName})` : ''}</button>
             <a className="btn" href={`orbslingers://install?mod=${mod.id}`} title="OrbSlingers Workshop Launcher">🖥 {t('mod.install')}</a>

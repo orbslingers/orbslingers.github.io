@@ -377,6 +377,12 @@ class MainWindow(QMainWindow):
         if not gd or not os.path.isdir(gd):
             QMessageBox.warning(self, i18n.tr("app.title"), i18n.tr("err.noGameDir"))
             return
+        if getattr(mod, "contains_executables", False):
+            if QMessageBox.warning(
+                self, i18n.tr("app.title"), i18n.tr("warn.exec"),
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
+            ) != QMessageBox.Yes:
+                return
         if not core_bridge.available() and installer.core_kind() == "python":
             pass  # python fallback is fine
         if QMessageBox.question(self, i18n.tr("app.title"),
@@ -409,6 +415,7 @@ class MainWindow(QMainWindow):
                 "hash_mismatch": "err.hashMismatch",
                 "no_hash": "err.noHash",
                 "bad_zip": "err.download",
+                "dangerous_file": "err.dangerousFile",
             }.get(msg, "err.install")
             self.status(f"{i18n.tr('status.error')}: {msg}")
             QMessageBox.critical(self, i18n.tr("app.title"), i18n.tr(key))

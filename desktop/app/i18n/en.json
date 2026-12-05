@@ -32,6 +32,8 @@
   "err.noGameDir": "Please choose a game folder first.",
   "err.hashMismatch": "SHA-256 mismatch — file may be corrupt or tampered. Installation aborted.",
   "err.noHash": "This mod has no SHA-256 hash on record — installation refused for safety.",
+  "err.dangerousFile": "This mod contains script or executable files that are not allowed. Installation refused.",
+  "warn.exec": "WARNING: this mod was flagged by the author/admin as containing executable files (.exe/.dll/...). Only install if you trust the source. Continue?",
   "err.download": "Failed to download mod file.",
   "err.install": "Failed to install mod.",
   "err.uninstall": "Failed to uninstall mod.",

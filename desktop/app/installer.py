@@ -199,6 +199,26 @@ def detect_game_dirs():
     return list(dict.fromkeys(found))
 
 
+# Script extensions: banned inside mod archives for EVERYONE (admin included).
+SCRIPT_EXT = {".bat", ".cmd", ".ps1", ".vbs", ".js", ".jse", ".wsf", ".wsh",
+              ".hta", ".reg", ".lnk", ".sct", ".inf", ".cpl", ".msc"}
+# Executable extensions: allowed only when the mod doc is flagged
+# containsExecutables=true (admin-curated patcher-type mods).
+EXEC_EXT = {".exe", ".dll", ".msi", ".scr", ".com", ".pif"}
+
+
+def _ext(name: str) -> str:
+    return os.path.splitext(name)[1].lower()
+
+
+def _scan_tree(root: str):
+    """Yield (relpath, ext) for every file under root."""
+    for r, _dirs, names in os.walk(root):
+        for n in names:
+            p = os.path.join(r, n)
+            yield os.path.relpath(p, root), _ext(n)
+
+
 # ---------------- high-level flow ----------------
 
 def install_mod(mod, game_dir: str, work_root: str, progress_cb=None):
@@ -229,11 +249,20 @@ def install_mod(mod, game_dir: str, work_root: str, progress_cb=None):
                     if (norm.startswith("/") or norm.startswith("//")
                             or ".." in norm.split("/") or ":" in norm.split("/")[0]):
                         return False, "bad_zip"
+                    # Never extract script files — refuse before extraction.
+                    if _ext(norm) in SCRIPT_EXT:
+                        return False, "dangerous_file"
                 z.extractall(extract_dir)
             # If the zip contains a single top-level folder, install its contents.
             entries = [e for e in os.listdir(extract_dir) if not e.startswith("__MACOSX")]
             if len(entries) == 1 and os.path.isdir(os.path.join(extract_dir, entries[0])):
                 extract_dir = os.path.join(extract_dir, entries[0])
+
+            # Executables inside the archive require the admin flag on the mod doc.
+            if not getattr(mod, "contains_executables", False):
+                for _rel, ext in _scan_tree(extract_dir):
+                    if ext in EXEC_EXT or ext in SCRIPT_EXT:
+                        return False, "dangerous_file"
 
             rc = install_dir(extract_dir, game_dir, mod.id)
             if rc != 0:

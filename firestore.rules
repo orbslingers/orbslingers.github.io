@@ -8,12 +8,18 @@ service cloud.firestore {
         && (request.auth.token.admin == true
             || request.auth.token.email == 'kartunisasional@gmail.com');
     }
+    function isBlocked() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.blocked == true;
+    }
 
     // ---------- Public read ----------
     match /mods/{modId} {
       allow read: if resource.data.status == 'approved' || isAdmin() ||
                      (signedIn() && resource.data.authorId == request.auth.uid);
       allow create: if signedIn()
+        && !isBlocked()
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.downloads == 0
@@ -44,6 +50,7 @@ service cloud.firestore {
       match /comments/{commentId} {
         allow read: if true;
         allow create: if signedIn()
+          && !isBlocked()
           && request.resource.data.authorId == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() <= 2000;
@@ -66,7 +73,7 @@ service cloud.firestore {
     }
 
     match /reports/{id} {
-      allow create: if signedIn();
+      allow create: if signedIn() && !isBlocked();
       allow read, update, delete: if isAdmin();
     }
 
@@ -82,10 +89,15 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
-      allow create, update: if (signedIn() && request.auth.uid == userId
+      allow create: if (signedIn() && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(
-             ['displayName','photoURL','fcmTokens','blocked','followPromptDismissed','createdAt','updatedAt']))
+             ['displayName','email','photoURL','fcmTokens','followPromptDismissed','createdAt','updatedAt']))
         || isAdmin();
+      // Self-update cannot touch `blocked` (admin-only) — enforced via diff.
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == userId
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['displayName','photoURL','fcmTokens','followPromptDismissed','updatedAt']));
       allow delete: if isAdmin();
 
       match /favorites/{modId} {

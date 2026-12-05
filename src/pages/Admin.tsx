@@ -6,6 +6,11 @@ import { useSettings, DEFAULT_SETTINGS, type SiteSettings } from '../settings';
 import { config } from '../config';
 import { Loading } from '../components/ui';
 import { ModerationTab } from '../components/admin/ModerationTab';
+import { MessagesTab } from '../components/admin/MessagesTab';
+import { UsersTab } from '../components/admin/UsersTab';
+import { MusicTab } from '../components/admin/MusicTab';
+import { LegalTab } from '../components/admin/LegalTab';
+import { BroadcastTab } from '../components/admin/BroadcastTab';
 
 async function checkAdmin(): Promise<boolean> {
   const fb = getFirebase();
@@ -124,8 +129,12 @@ export default function Admin() {
       )}
 
       {tab === 'mods' && <ModerationTab />}
-
-      {tab !== 'settings' && tab !== 'mods' && (
+      {tab === 'messages' && <MessagesTab />}
+      {tab === 'users' && <UsersTab />}
+      {tab === 'music' && <MusicTab />}
+      {tab === 'legal' && <LegalTab />}
+      {tab === 'broadcast' && <BroadcastTab />}
+      {tab === 'content' && (
         <div className="empty-state"><div className="big">🚧</div>{t('common.notYet')}</div>
       )}
     </div>

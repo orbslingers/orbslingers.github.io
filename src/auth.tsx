@@ -38,6 +38,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!snap.exists()) {
           await setDoc(ref, {
             displayName: u.displayName ?? 'User',
+            email: u.email ?? '',
             photoURL: u.photoURL ?? '',
             fcmTokens: [],
             blocked: false,

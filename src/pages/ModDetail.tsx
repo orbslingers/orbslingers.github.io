@@ -8,6 +8,7 @@ import { getFirebase } from '../firebase';
 import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { Loading, Stars, EmptyState } from '../components/ui';
+import { ReportForm } from '../components/ReportForm';
 import { useFavorites } from '../components/Favorites';
 
 interface Mod {
@@ -44,9 +45,7 @@ export default function ModDetail() {
   const [notFound, setNotFound] = useState(false);
   const [comment, setComment] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
-  const [reportReason, setReportReason] = useState('');
   const [myRating, setMyRating] = useState(0);
-  const [msg, setMsg] = useState('');
 
   const loadComments = async (fb: NonNullable<ReturnType<typeof getFirebase>>, modId: string) => {
     const snap = await getDocs(query(collection(fb.db, 'mods', modId, 'comments'), orderBy('createdAt', 'asc')));
@@ -117,22 +116,6 @@ export default function ModDetail() {
     setComments((prev) => prev.filter((c) => c.id !== cid));
   };
 
-  const sendReport = async () => {
-    const fb = getFirebase();
-    if (!fb || !reportReason.trim()) return;
-    await addDoc(collection(fb.db, 'reports'), {
-      type: 'mod',
-      targetId: mod?.id,
-      targetTitle: mod?.title,
-      reason: reportReason.trim(),
-      reporterId: fb.auth.currentUser?.uid ?? 'anon',
-      status: 'open',
-      createdAt: serverTimestamp(),
-    });
-    setReportOpen(false);
-    setMsg('✅ ' + t('contact.formSent'));
-  };
-
   const fav = mod ? isFavorite(mod.id) : false;
 
   if (notFound) return <div className="container section"><EmptyState emoji="🔍" text={t('workshop.empty')} /><p><Link to="/workshop">← {t('nav.workshop')}</Link></p></div>;
@@ -171,16 +154,13 @@ export default function ModDetail() {
             <a className="btn" href={`orbslingers://install?mod=${mod.id}`} title="OrbSlingers Workshop Launcher">🖥 {t('mod.install')}</a>
             <button className="btn" onClick={() => user ? toggleFav(mod.id) : login()}>{fav ? '❤️' : '🤍'} {t('common.favorite')}</button>
             <button className="btn" onClick={() => setReportOpen(!reportOpen)}>{t('common.report')}</button>
-            {msg && <span className="muted" style={{ fontSize: '.85rem' }}>{msg}</span>}
           </div>
           {reportOpen && (
-            <div className="report-form">
-              <div className="field">
-                <label>{t('mod.reportReason')}</label>
-                <textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} />
-              </div>
-              <button className="btn btn-danger btn-sm" onClick={sendReport}>{t('common.report')}</button>
-            </div>
+            <ReportForm
+              modId={mod.id}
+              modTitle={mod.title}
+              onDone={() => setReportOpen(false)}
+            />
           )}
         </div>
       </div>

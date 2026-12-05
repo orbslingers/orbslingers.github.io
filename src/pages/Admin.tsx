@@ -11,6 +11,7 @@ import { UsersTab } from '../components/admin/UsersTab';
 import { MusicTab } from '../components/admin/MusicTab';
 import { LegalTab } from '../components/admin/LegalTab';
 import { BroadcastTab } from '../components/admin/BroadcastTab';
+import { ReportsTab } from '../components/admin/ReportsTab';
 
 async function checkAdmin(): Promise<boolean> {
   const fb = getFirebase();
@@ -26,7 +27,7 @@ async function checkAdmin(): Promise<boolean> {
   return u.email?.toLowerCase() === config.adminEmail.toLowerCase();
 }
 
-type Tab = 'settings' | 'content' | 'mods' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast';
+type Tab = 'settings' | 'content' | 'mods' | 'reports' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast';
 
 export default function Admin() {
   const { t } = useT();
@@ -62,6 +63,7 @@ export default function Admin() {
     { id: 'settings', label: t('admin.tabs.settings') },
     { id: 'content', label: t('admin.tabs.content') },
     { id: 'mods', label: t('admin.tabs.mods') },
+    { id: 'reports', label: t('admin.tabs.reports') },
     { id: 'users', label: t('admin.tabs.users') },
     { id: 'messages', label: t('admin.tabs.messages') },
     { id: 'music', label: t('admin.tabs.music') },
@@ -129,6 +131,7 @@ export default function Admin() {
       )}
 
       {tab === 'mods' && <ModerationTab />}
+      {tab === 'reports' && <ReportsTab />}
       {tab === 'messages' && <MessagesTab />}
       {tab === 'users' && <UsersTab />}
       {tab === 'music' && <MusicTab />}

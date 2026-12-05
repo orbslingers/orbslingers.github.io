@@ -43,7 +43,7 @@ export function Footer() {
             <h4>Legal</h4>
             <Link to="/privacy">{t('legal.privacy')}</Link>
             <Link to="/terms">{t('legal.terms')}</Link>
-            <a href={`mailto:${s.contactEmail}?subject=${encodeURIComponent('Laporan Hak Cipta / Copyright Report')}`}>{t('legal.copyrightReport')}</a>
+            <Link to="/copyright">{t('legal.copyrightReport')}</Link>
           </div>
         </div>
         <div className="footer-bottom">

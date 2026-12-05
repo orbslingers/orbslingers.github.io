@@ -39,6 +39,7 @@
   "err.uninstall": "Gagal mencopot mod.",
   "err.restore": "Gagal memulihkan cadangan.",
   "err.apiKey": "API key Firebase belum diisi di config.json.",
+  "err.notAvailable": "Mod ini tidak tersedia untuk dipasang (dihapus atau disembunyikan).",
   "empty.mods": "Tidak ada mod disetujui.",
   "empty.installed": "Belum ada mod terpasang.",
   "confirm.uninstall": "Copot mod ini? File game akan dikembalikan ke kondisi semula.",

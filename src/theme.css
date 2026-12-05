@@ -184,6 +184,7 @@ h1, h2, h3 { color: var(--text); }
 .badge.pending { background: rgba(245,197,66,.15); color: var(--accent); }
 .badge.approved { background: rgba(53,208,127,.15); color: var(--accent-2); }
 .badge.rejected { background: rgba(255,93,108,.15); color: var(--danger); }
+.badge.takedown { background: rgba(255,93,108,.22); color: var(--danger); border: 1px solid var(--danger); }
 .stars { color: var(--accent); letter-spacing: 2px; }
 .announcement-bar {
   background: linear-gradient(90deg, rgba(245,197,66,.15), rgba(74,168,255,.15));

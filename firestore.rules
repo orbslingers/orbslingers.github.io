@@ -89,7 +89,27 @@ service cloud.firestore {
     }
 
     match /reports/{id} {
-      allow create: if signedIn() && !isBlocked();
+      // Anyone may report (copyright claims don't require login), but fields
+      // are strictly validated and blocked users cannot post.
+      allow create: if !(signedIn() && isBlocked())
+        && request.resource.data.type in ['mod', 'copyright']
+        && request.resource.data.category in ['copyright', 'malware', 'inappropriate', 'other']
+        && request.resource.data.status == 'open'
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 5000
+        && request.resource.data.details.size() > 0
+        && (!request.resource.data.keys().hasAny(['targetId'])
+            || request.resource.data.targetId is string)
+        && (!request.resource.data.keys().hasAny(['targetUrl'])
+            || request.resource.data.targetUrl.size() <= 2048)
+        && (!request.resource.data.keys().hasAny(['reporterEmail'])
+            || request.resource.data.reporterEmail.size() <= 200)
+        && (!request.resource.data.keys().hasAny(['workInfringed'])
+            || request.resource.data.workInfringed.size() <= 500)
+        // Copyright claims must include the good-faith statement.
+        && (request.resource.data.category != 'copyright'
+            || request.resource.data.get('goodFaith', false) == true);
+      // Only admins can change report status / add action history / notes.
       allow read, update, delete: if isAdmin();
     }
 

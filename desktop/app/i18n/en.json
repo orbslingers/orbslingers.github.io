@@ -39,6 +39,7 @@
   "err.uninstall": "Failed to uninstall mod.",
   "err.restore": "Failed to restore backup.",
   "err.apiKey": "Firebase Web API key not set in config.json.",
+  "err.notAvailable": "This mod is not available for installation (removed or taken down).",
   "empty.mods": "No approved mods.",
   "empty.installed": "No mods installed.",
   "confirm.uninstall": "Uninstall this mod? Game files will be restored to their original state.",

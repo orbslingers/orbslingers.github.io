@@ -374,6 +374,10 @@ class MainWindow(QMainWindow):
         gd = self.game_dir()
         if not mod:
             return
+        # Refuse anything not currently approved (e.g. takedown via reports).
+        if getattr(mod, "status", "") != "approved":
+            QMessageBox.warning(self, i18n.tr("app.title"), i18n.tr("err.notAvailable"))
+            return
         if not gd or not os.path.isdir(gd):
             QMessageBox.warning(self, i18n.tr("app.title"), i18n.tr("err.noGameDir"))
             return

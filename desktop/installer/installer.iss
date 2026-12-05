@@ -3,7 +3,7 @@
 ; Produces dist\OrbSlingersLauncher-Setup.exe
 
 #define AppName "OrbSlingers Workshop Launcher"
-#define AppVersion "0.1.0"
+#define AppVersion "0.9.0"
 #define AppPublisher "OrbSlingers"
 #define AppExeName "OrbSlingersLauncher.exe"
 

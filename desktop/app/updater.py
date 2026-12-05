@@ -11,7 +11,7 @@ import urllib.request
 import api
 
 DEFAULT_REPO = "orbslingers/orbslingers.github.io"
-VERSION = "0.1.0"  # bump together with git tags vX.Y.Z
+VERSION = "0.9.0"  # bump together with git tags vX.Y.Z
 
 
 def repo_slug() -> str:

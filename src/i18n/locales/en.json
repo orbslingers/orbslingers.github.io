@@ -64,6 +64,8 @@
   "mod.postComment": "Post",
   "mod.loginToComment": "Sign in to comment",
   "mod.reportReason": "Reason for report",
+  "mod.install": "Install",
+  "mod.yourRating": "Your rating",
   "upload.title": "Upload a Mod",
   "upload.loginRequired": "You must sign in to upload a mod.",
   "upload.fieldTitle": "Title",

@@ -5,6 +5,7 @@ import { useT } from '../i18n';
 import { useSettings, DEFAULT_SETTINGS, type SiteSettings } from '../settings';
 import { config } from '../config';
 import { Loading } from '../components/ui';
+import { ModerationTab } from '../components/admin/ModerationTab';
 
 async function checkAdmin(): Promise<boolean> {
   const fb = getFirebase();
@@ -122,7 +123,9 @@ export default function Admin() {
         </div>
       )}
 
-      {tab !== 'settings' && (
+      {tab === 'mods' && <ModerationTab />}
+
+      {tab !== 'settings' && tab !== 'mods' && (
         <div className="empty-state"><div className="big">🚧</div>{t('common.notYet')}</div>
       )}
     </div>

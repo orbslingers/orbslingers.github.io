@@ -1,24 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
 import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { EmptyState, Loading } from '../components/ui';
 
-interface Mod { id: string; title: string; game: string; status?: string; }
+interface Mod { id: string; title: string; game: string; status?: string; ratingAvg?: number; }
 
 export default function Profile() {
   const { t } = useT();
   const { user, loading: authLoading, login, logout } = useAuth();
   const [mods, setMods] = useState<Mod[] | null>(null);
+  const [favs, setFavs] = useState<Mod[] | null>(null);
 
   useEffect(() => {
     const fb = getFirebase();
-    if (!fb || !user) { setMods(null); return; }
+    if (!fb || !user) { setMods(null); setFavs(null); return; }
     getDocs(query(collection(fb.db, 'mods'), where('authorId', '==', user.uid)))
       .then((snap) => setMods(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Mod, 'id'>) }))))
       .catch(() => setMods([]));
+    getDocs(collection(fb.db, 'users', user.uid, 'favorites'))
+      .then(async (snap) => {
+        const out: Mod[] = [];
+        for (const f of snap.docs) {
+          const m = await getDoc(doc(fb.db, 'mods', f.id));
+          if (m.exists() && m.data().status === 'approved') out.push({ id: m.id, ...(m.data() as Omit<Mod, 'id'>) });
+        }
+        setFavs(out);
+      })
+      .catch(() => setFavs([]));
   }, [user]);
 
   if (authLoading || (user && mods === null && !getFirebase())) return <Loading />;
@@ -57,6 +68,23 @@ export default function Profile() {
                 <div className="card-meta">
                   <span className="tag green">{m.game}</span>
                   {m.status && <span className={`badge ${m.status}`}>{t(`admin.${m.status}`)}</span>}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <h2 style={{ marginTop: 30 }}>{t('profile.favorites')}</h2>
+      {favs === null ? <Loading /> : favs.length === 0 ? <EmptyState text={t('profile.noFavorites')} /> : (
+        <div className="grid grid-mods">
+          {favs.map((m) => (
+            <Link to={`/workshop/${m.id}`} className="card" key={m.id}>
+              <div className="card-body">
+                <h3 className="card-title">{m.title}</h3>
+                <div className="card-meta">
+                  <span className="tag green">{m.game}</span>
+                  <span>★ {m.ratingAvg?.toFixed(1) ?? '—'}</span>
                 </div>
               </div>
             </Link>

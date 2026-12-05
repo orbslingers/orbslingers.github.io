@@ -64,6 +64,8 @@
   "mod.postComment": "Отправить",
   "mod.loginToComment": "Войдите, чтобы комментировать",
   "mod.reportReason": "Причина жалобы",
+  "mod.install": "Установить",
+  "mod.yourRating": "Ваша оценка",
   "upload.title": "Загрузить мод",
   "upload.loginRequired": "Войдите, чтобы загрузить мод.",
   "upload.fieldTitle": "Название",

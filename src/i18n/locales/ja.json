@@ -64,6 +64,8 @@
   "mod.postComment": "投稿",
   "mod.loginToComment": "ログインしてコメント",
   "mod.reportReason": "報告理由",
+  "mod.install": "インストール",
+  "mod.yourRating": "あなたの評価",
   "upload.title": "MODをアップロード",
   "upload.loginRequired": "MODをアップロードするにはログインが必要です。",
   "upload.fieldTitle": "タイトル",

@@ -10,6 +10,12 @@ import { useSettings } from '../settings';
 const ALLOWED_EXT = ['.zip', '.rar', '.7z', '.exe', '.dll', '.pak', '.png', '.jpg', '.jpeg', '.webp', '.gif'];
 const MAX_SIZE = 100 * 1024 * 1024;
 
+async function sha256Hex(file: File): Promise<string> {
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default function UploadMod() {
   const { t } = useT();
   const s = useSettings();
@@ -59,6 +65,7 @@ export default function UploadMod() {
       const r = ref(fb.storage, `mods/${user.uid}/${Date.now()}-${main.name}`);
       await uploadBytes(r, main);
       const fileUrl = await getDownloadURL(r);
+      const sha256 = await sha256Hex(main).catch(() => '');
 
       await addDoc(collection(fb.db, 'mods'), {
         title: title.trim(),
@@ -73,6 +80,7 @@ export default function UploadMod() {
         fileUrl,
         fileName: main.name,
         fileSize: main.size,
+        sha256,
         downloads: 0,
         ratingSum: 0,
         ratingCount: 0,

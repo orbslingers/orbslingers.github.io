@@ -64,6 +64,8 @@
   "mod.postComment": "发布",
   "mod.loginToComment": "登录后评论",
   "mod.reportReason": "举报原因",
+  "mod.install": "安装",
+  "mod.yourRating": "你的评分",
   "upload.title": "上传模组",
   "upload.loginRequired": "您需要登录才能上传模组。",
   "upload.fieldTitle": "标题",

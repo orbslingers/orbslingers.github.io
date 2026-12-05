@@ -64,6 +64,8 @@
   "mod.postComment": "Publicar",
   "mod.loginToComment": "Inicia sesión para comentar",
   "mod.reportReason": "Motivo del reporte",
+  "mod.install": "Instalar",
+  "mod.yourRating": "Tu valoración",
   "upload.title": "Subir un mod",
   "upload.loginRequired": "Debes iniciar sesión para subir un mod.",
   "upload.fieldTitle": "Título",

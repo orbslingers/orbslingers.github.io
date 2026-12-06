@@ -8,23 +8,15 @@ import { EmptyState, Loading, Stars } from '../components/ui';
 import { LEGAL_UPDATED } from '../legal/id';
 
 interface Mod {
-  id: string;
-  title: string;
-  game: string;
-  version: string;
-  description?: string;
-  tags?: string[];
-  downloads: number;
-  ratingAvg: number;
-  ratingCount: number;
-  authorName?: string;
-  authorPhoto?: string;
-  screenshotUrl?: string;
-  status?: string;
+  id: string; title: string; game: string; version: string;
+  description?: string; tags?: string[]; downloads: number;
+  ratingAvg: number; ratingCount: number; authorName?: string;
+  screenshotUrls?: string[]; screenshotUrl?: string; status?: string;
   createdAt?: { toDate?: () => Date } | string;
 }
 
 type Sort = 'newest' | 'popular' | 'rating';
+const PAGE = 12;
 
 export default function Workshop() {
   const { t } = useT();
@@ -35,6 +27,7 @@ export default function Workshop() {
   const [game, setGame] = useState('');
   const [tag, setTag] = useState('');
   const [sort, setSort] = useState<Sort>('newest');
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     const fb = getFirebase();
@@ -71,6 +64,11 @@ export default function Workshop() {
     return sorted;
   }, [mods, search, game, tag, sort]);
 
+  useEffect(() => { setPage(0); }, [search, game, tag, sort]);
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+  const shown = filtered.slice(page * PAGE, (page + 1) * PAGE);
+  const thumb = (m: Mod) => m.screenshotUrls?.[0] ?? m.screenshotUrl;
+
   return (
     <div className="container section">
       <h1 style={{ fontSize: '2rem' }}>{t('workshop.title')}</h1>
@@ -79,52 +77,80 @@ export default function Workshop() {
         <span className="callout-icon" aria-hidden="true">ℹ️</span>
         <span>{t('workshop.disclaimer')} <Link to="/terms">{t('callout.readRules')}</Link></span>
       </div>
-      <p className="muted" style={{ fontSize: '.8rem', maxWidth: 720 }}>
-        {t('legal.lastUpdated')}: {s.legal?.updated || LEGAL_UPDATED} ·{' '}
-        <Link to="/terms">{t('legal.terms')}</Link> · <Link to="/privacy">{t('legal.privacy')}</Link>
-      </p>
 
-      <div className="toolbar">
-        <input type="search" placeholder={t('workshop.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t('common.search')} />
-        <select value={game} onChange={(e) => setGame(e.target.value)} aria-label={t('workshop.filterGame')}>
-          <option value="">{t('workshop.filterGame')}: {t('common.all')}</option>
-          {s.games.map((g) => <option key={g} value={g}>{g}</option>)}
-        </select>
-        <select value={tag} onChange={(e) => setTag(e.target.value)} aria-label={t('workshop.filterTag')}>
-          <option value="">{t('workshop.filterTag')}: {t('common.all')}</option>
-          {allTags.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+      {/* Big search */}
+      <div className="toolbar" style={{ marginBottom: 10 }}>
+        <input type="search" placeholder={t('workshop.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t('common.search')} style={{ fontSize: '1rem', padding: '12px 16px' }} />
+        <Link to="/upload" className="btn btn-primary">⬆ {t('workshop.uploadCta')}</Link>
+      </div>
+
+      {/* Chip filters */}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }} role="group" aria-label={t('workshop.filterGame')}>
+        <button className={`chip${game === '' ? ' active' : ''}`} onClick={() => setGame('')}>{t('common.all')}</button>
+        {s.games.map((g) => (
+          <button key={g} className={`chip${game === g ? ' active' : ''}`} onClick={() => setGame(game === g ? '' : g)}>{g}</button>
+        ))}
+      </div>
+      {allTags.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }} role="group" aria-label={t('workshop.filterTag')}>
+          {allTags.map((x) => (
+            <button key={x} className={`chip${tag === x ? ' active gold' : ''}`} onClick={() => setTag(tag === x ? '' : x)}>#{x}</button>
+          ))}
+        </div>
+      )}
+      <div className="toolbar" style={{ marginBottom: 18 }}>
+        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" style={{ marginLeft: 'auto' }}>
           <option value="newest">{t('workshop.sortNewest')}</option>
           <option value="popular">{t('workshop.sortPopular')}</option>
           <option value="rating">{t('workshop.sortRating')}</option>
         </select>
-        <Link to="/upload" className="btn btn-gold">⬆ {t('workshop.uploadCta')}</Link>
+        <span className="muted" style={{ fontSize: '.82rem' }}>{filtered.length} {t('workshop.results')}</span>
       </div>
 
       {mods === null ? <Loading /> : loadError ? (
         <EmptyState emoji="📡" text={t('workshop.loadError')} />
-      ) : filtered.length === 0 ? <EmptyState text={t('workshop.empty')} /> : (
-        <div className="grid grid-mods">
-          {filtered.map((m) => (
-            <Link to={`/workshop/${m.id}`} className="card" key={m.id}>
-              <div className="card-img">{m.screenshotUrl ? <img src={m.screenshotUrl} alt={m.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🎯'}</div>
-              <div className="card-body">
-                <h3 className="card-title">{m.title}</h3>
-                <div className="card-meta">
-                  <span className="tag green">{m.game}</span>
-                  {(m.tags ?? []).slice(0, 2).map((x) => <span className="tag" key={x}>{x}</span>)}
-                </div>
-                <div className="card-meta" style={{ marginTop: 8 }}>
-                  <span>v{m.version}</span>
-                  <span>⬇ {m.downloads ?? 0} {t('common.downloads')}</span>
-                  <Stars value={m.ratingAvg ?? 0} readonly />
+      ) : filtered.length === 0 ? (
+        <EmptyState emoji="🛠️" text={t('workshop.empty')} />
+      ) : (
+        <>
+          <div className="grid grid-mods stagger">
+            {shown.map((m) => (
+              <div className="card mod-card" key={m.id} style={{ display: 'flex', flexDirection: 'column' }}>
+                <Link to={`/workshop/${m.id}`} className="mod-thumb" tabIndex={-1} aria-hidden="true">
+                  {thumb(m) ? <img src={thumb(m)} alt="" loading="lazy" /> : <div className="ph">🎯</div>}
+                </Link>
+                <div className="card-body" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <Link to={`/workshop/${m.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <h3 className="card-title">{m.title}</h3>
+                  </Link>
+                  <div className="card-meta">
+                    <span className="tag green">{m.game}</span>
+                    <span className="tag ver">v{m.version}</span>
+                    {(m.tags ?? []).slice(0, 2).map((x) => <span className="tag" key={x}>{x}</span>)}
+                  </div>
+                  <div className="card-meta" style={{ marginTop: 'auto', paddingTop: 8 }}>
+                    <span>⬇ {m.downloads ?? 0}</span>
+                    <Stars value={m.ratingAvg ?? 0} readonly />
+                  </div>
+                  <Link to={`/workshop/${m.id}`} className="btn btn-primary btn-sm mod-install">{t('workshop.install')}</Link>
                 </div>
               </div>
-            </Link>
-          ))}
-        </div>
+            ))}
+          </div>
+          {pages > 1 && (
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 24, flexWrap: 'wrap' }}>
+              <button className="btn btn-sm" disabled={page === 0} onClick={() => setPage(page - 1)}>← {t('common.prev')}</button>
+              <span className="muted" style={{ alignSelf: 'center', fontSize: '.85rem' }}>{page + 1} / {pages}</span>
+              <button className="btn btn-sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>{t('common.next')} →</button>
+            </div>
+          )}
+        </>
       )}
+
+      <p className="muted" style={{ fontSize: '.75rem', marginTop: 30 }}>
+        {t('legal.lastUpdated')}: {s.legal?.updated || LEGAL_UPDATED} ·{' '}
+        <Link to="/terms">{t('legal.terms')}</Link> · <Link to="/privacy">{t('legal.privacy')}</Link>
+      </p>
     </div>
   );
 }

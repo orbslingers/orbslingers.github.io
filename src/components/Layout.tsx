@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import { useT } from '../i18n';
 import { useAuth } from '../auth';
 import { LangSwitcher } from './ui';
@@ -130,8 +130,19 @@ function AuthArea() {
   );
 }
 
+const NAV_ITEMS = [
+  { to: '/', key: 'nav.home', end: true },
+  { to: '/workshop', key: 'nav.workshop' },
+  { to: '/about', key: 'nav.about' },
+  { to: '/news', key: 'nav.news' },
+  { to: '/contact', key: 'nav.contact' },
+] as const;
+
 export function Header() {
   const { t } = useT();
+  const [drawer, setDrawer] = useState(false);
+  const loc = useLocation();
+  useEffect(() => { setDrawer(false); }, [loc.pathname]);
   return (
     <header className="header">
       <div className="header-inner">
@@ -140,16 +151,24 @@ export function Header() {
           OrbSlingers<span className="tm">™</span>
         </Link>
         <nav className="nav" aria-label="Main">
-          <NavLink to="/" end>{t('nav.home')}</NavLink>
-          <NavLink to="/workshop">{t('nav.workshop')}</NavLink>
-          <NavLink to="/about">{t('nav.about')}</NavLink>
-          <NavLink to="/news">{t('nav.news')}</NavLink>
-          <NavLink to="/contact">{t('nav.contact')}</NavLink>
+          {NAV_ITEMS.map((n) => (
+            <NavLink key={n.to} to={n.to} end={'end' in n ? n.end : undefined}>{t(n.key)}</NavLink>
+          ))}
         </nav>
         <div className="header-actions">
           <LangSwitcher />
           <AuthArea />
+          <button className="nav-toggle" aria-label={t('nav.menu')} aria-expanded={drawer} onClick={() => setDrawer((v) => !v)}>☰</button>
         </div>
+      </div>
+      {drawer && <div className="nav-backdrop" onClick={() => setDrawer(false)} />}
+      <div className={`nav-drawer${drawer ? ' open' : ''}`} aria-hidden={!drawer}>
+        <button className="btn btn-ghost drawer-close" onClick={() => setDrawer(false)} aria-label={t('common.close')}>✕</button>
+        {NAV_ITEMS.map((n) => (
+          <NavLink key={n.to} to={n.to} end={'end' in n ? n.end : undefined}>{t(n.key)}</NavLink>
+        ))}
+        <NavLink to="/download">{t('nav.download')}</NavLink>
+        <NavLink to="/profile">{t('nav.profile')}</NavLink>
       </div>
     </header>
   );

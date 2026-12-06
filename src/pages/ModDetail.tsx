@@ -46,6 +46,7 @@ export default function ModDetail() {
   const [comment, setComment] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
   const [myRating, setMyRating] = useState(0);
+  const [lightbox, setLightbox] = useState<string | null>(null);
 
   const loadComments = async (fb: NonNullable<ReturnType<typeof getFirebase>>, modId: string) => {
     const snap = await getDocs(query(collection(fb.db, 'mods', modId, 'comments'), orderBy('createdAt', 'asc')));
@@ -124,6 +125,8 @@ export default function ModDetail() {
   return (
     <div className="container section" style={{ maxWidth: 860 }}>
       <p><Link to="/workshop">← {t('nav.workshop')}</Link></p>
+      <div style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
+      <div>
       <div className="card" style={{ marginBottom: 18 }}>
         <div className="card-img" style={{ height: 220 }}>
           {mod.screenshotUrls?.[0] ? <img src={mod.screenshotUrls[0]} alt={mod.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🎯'}
@@ -164,6 +167,33 @@ export default function ModDetail() {
           )}
         </div>
       </div>
+      </div>
+
+      {/* Sticky download box */}
+      <aside className="download-box">
+        <h3 style={{ marginTop: 0, fontSize: '1.05rem' }}>{t('mod.downloadBox')}</h3>
+        <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={download}>
+          🖥 {t('mod.install')}
+        </button>
+        <a className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} href={`orbslingers://install?mod=${mod.id}`}>
+          ⬇ {t('common.download')} {mod.fileName ? `(${mod.fileName})` : ''}
+        </a>
+        <div className="card-meta" style={{ fontSize: '.78rem' }}>
+          {mod.fileSize ? <span>{(mod.fileSize / 1048576).toFixed(1)} MB</span> : null}
+          {mod.createdAt ? <span>{new Date((mod.createdAt as { toDate?: () => Date }).toDate?.() ?? 0).toLocaleDateString()}</span> : null}
+        </div>
+        {mod.sha256 && (
+          <div className="hash-row" style={{ marginTop: 10 }}>
+            <code title={mod.sha256}>SHA-256: {mod.sha256.slice(0, 16)}…</code>
+            <button className="btn btn-sm" onClick={() => navigator.clipboard?.writeText(mod.sha256 ?? '')}>{t('common.copy')}</button>
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+          <button className="btn btn-sm" onClick={() => user ? toggleFav(mod.id) : login()}>{fav ? '❤️' : '🤍'} {t('common.favorite')}</button>
+          <button className="btn btn-sm" onClick={() => setReportOpen(!reportOpen)}>{t('common.report')}</button>
+        </div>
+      </aside>
+      </div>
 
       <div className="form-card" style={{ marginBottom: 18 }}>
         <h2 style={{ marginTop: 0 }}>{t('common.rating')} — {t('mod.yourRating')}: <Stars value={myRating} onRate={rate} /></h2>
@@ -171,14 +201,17 @@ export default function ModDetail() {
       </div>
 
       <h2>{t('mod.screenshots')}</h2>
-      <div className="grid grid-mods" style={{ marginBottom: 24 }}>
+      <div className="gallery" style={{ marginBottom: 24 }}>
         {(mod.screenshotUrls ?? []).map((u, i) => (
-          <a key={i} href={u} target="_blank" rel="noopener noreferrer">
-            <img src={u} alt={`${mod.title} screenshot ${i + 1}`} style={{ width: '100%', borderRadius: 12, border: '1px solid var(--border)' }} />
-          </a>
+          <img key={i} src={u} alt={`${mod.title} screenshot ${i + 1}`} loading="lazy" onClick={() => setLightbox(u)} />
         ))}
       </div>
       {(mod.screenshotUrls ?? []).length === 0 && <p className="muted">—</p>}
+      {lightbox && (
+        <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setLightbox(null)}>
+          <img src={lightbox} alt={mod.title} onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
 
       <h2>{t('common.comments')} ({comments.length})</h2>
       <div className="field">

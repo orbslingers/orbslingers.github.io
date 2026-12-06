@@ -18,6 +18,7 @@ const ModDetail = lazy(() => import('./pages/ModDetail'));
 const UploadMod = lazy(() => import('./pages/UploadMod'));
 const About = lazy(() => import('./pages/About'));
 const News = lazy(() => import('./pages/News'));
+const NewsArticle = lazy(() => import('./pages/NewsArticle'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Legal = lazy(() => import('./pages/Legal'));
@@ -64,6 +65,7 @@ function Shell() {
             <Route path="/upload" element={<UploadMod />} />
             <Route path="/about" element={<About />} />
             <Route path="/news" element={<News />} />
+            <Route path="/news/:id" element={<NewsArticle />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/privacy" element={<Legal kind="privacy" />} />

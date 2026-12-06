@@ -58,6 +58,7 @@ export default function UploadMod() {
   const [done, setDone] = useState(false);
   const [hasExec, setHasExec] = useState(false);
   const [exeAck, setExeAck] = useState(false);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const fb = getFirebase();
 
@@ -96,6 +97,9 @@ export default function UploadMod() {
     if (hasExec && isAdmin && !exeAck) return false;
     return true;
   }, [title, modFiles, fileErr, shotErr, hasExec, isAdmin, exeAck]);
+
+  const step1Ok = !!title.trim() && !!game;
+  const step2Ok = modFiles.length > 0 && !fileErr;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,7 +196,16 @@ export default function UploadMod() {
       <h1>{t('upload.title')}</h1>
       <p className="muted" style={{ maxWidth: 620 }}>{t('workshop.disclaimer')}</p>
       <form className="form-card" onSubmit={submit}>
+        <div className="wizard-steps" aria-label={t('upload.wizardLabel')}>
+          {([1, 2, 3] as const).map((n) => (
+            <button key={n} type="button" className={`wizard-step${step === n ? ' active' : ''}${(n === 1 ? step1Ok : n === 2 ? step2Ok : valid) ? ' done' : ''}`}
+              onClick={() => setStep(n)}>
+              {n}. {t(`upload.step${n}`)}
+            </button>
+          ))}
+        </div>
         {error && <div className="note-box note-error">{error}</div>}
+        {step === 1 && (<>
         <div className="field">
           <label htmlFor="u-title">{t('upload.fieldTitle')}</label>
           <input id="u-title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
@@ -215,6 +228,11 @@ export default function UploadMod() {
           <label htmlFor="u-tags">{t('upload.fieldTags')}</label>
           <input id="u-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="zuma, deluxe, level-pack" />
         </div>
+        <button className="btn btn-primary" type="button" onClick={() => setStep(2)} disabled={!step1Ok}>
+          {t('common.next')} →
+        </button>
+        </>)}
+        {step === 2 && (<>
         <FileDrop
           id="u-files"
           label={`${t('upload.fieldFiles')} *`}
@@ -246,15 +264,36 @@ export default function UploadMod() {
           onError={setShotErr}
         />
         {shotErr && <p className="field-error">{shotErr}</p>}
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn" type="button" onClick={() => setStep(1)}>← {t('common.prev')}</button>
+          <button className="btn btn-primary" type="button" onClick={() => setStep(3)} disabled={!step2Ok}>
+            {t('common.next')} →
+          </button>
+        </div>
+        </>)}
+        {step === 3 && (<>
+        <div className="glass" style={{ marginBottom: 14 }}>
+          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>{t('upload.reviewTitle')}</h3>
+          <p style={{ margin: '4px 0' }}><strong>{title}</strong> · {game} · v{version || '1.0'}</p>
+          <p className="muted" style={{ fontSize: '.85rem', margin: '4px 0' }}>
+            {modFiles.map((f) => f.name).join(', ')}
+            {shots.length > 0 && ` · ${shots.length} ${t('upload.fieldScreenshots').toLowerCase()}`}
+          </p>
+          {description && <p className="muted" style={{ fontSize: '.85rem', margin: '4px 0', whiteSpace: 'pre-wrap', maxHeight: 120, overflow: 'auto' }}>{description}</p>}
+        </div>
         {busy && (
           <div className="upload-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
             <div className="upload-progress-bar" style={{ width: `${progress}%` }} />
             <span className="upload-progress-label">{progress}%</span>
           </div>
         )}
-        <button className="btn btn-primary" type="submit" disabled={busy || !valid}>
-          {busy ? t('common.loading') : t('upload.submit')}
-        </button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn" type="button" onClick={() => setStep(2)} disabled={busy}>← {t('common.prev')}</button>
+          <button className="btn btn-primary" type="submit" disabled={busy || !valid}>
+            {busy ? t('common.loading') : t('upload.submit')}
+          </button>
+        </div>
+        </>)}
       </form>
     </div>
   );

@@ -188,3 +188,42 @@ via loopback OAuth, daftar mod, download, auto-update). Deep link `orbslingers:/
   tambah bahasa baru via `src/i18n/locales/` + satu baris di `LANGUAGES`.
 - **SPA fallback**: semua route client-side; `firebase.json` rewrite `** → /index.html`
   disiapkan jika suatu saat migrasi hosting ke Firebase.
+
+## 7. Mod besar via tautan eksternal (admin)
+
+Unggahan langsung dibatasi **50 MB per file** (paket gratis Supabase Storage).
+Untuk mod yang lebih besar, gunakan mode tautan eksternal — hanya untuk admin.
+
+### Langkah
+
+1. **Host file di GitHub Releases** (gratis, andal):
+   - Buat repo privat/publik khusus distribusi mod (atau pakai repo situs).
+   - Buat *Release* → seret file `.zip` mod → terbitkan.
+   - Salin **URL unduhan langsung** asset (biasanya
+     `https://github.com/<user>/<repo>/releases/download/vX/nama-file.zip`).
+     Jangan pakai URL halaman release — harus URL file langsung.
+2. **Hitung SHA-256** di PowerShell:
+   ```powershell
+   Get-FileHash .\mod.zip -Algorithm SHA256
+   ```
+   Salin hash 64 karakter hex-nya.
+3. **Ukuran file dalam byte**:
+   ```powershell
+   (Get-Item .\mod.zip).Length
+   ```
+4. **Daftarkan di Admin**: buka `/admin` → tab **Mod** → klik
+   **"Tambah mod via tautan eksternal"**, isi judul/game/versi/deskripsi,
+   URL unduhan, nama file, ukuran byte, dan SHA-256 → **Terbitkan mod**.
+   Mod langsung berstatus `approved`.
+
+### Aturan keamanan (sudah ditegakkan)
+
+- URL hanya boleh `https` di host `github.com`, `*.github.com`,
+  `*.githubusercontent.com`, atau proyek Supabase sendiri —
+  divalidasi di form admin, `firestore.rules`, **dan** launcher
+  (`desktop/app/api.py`).
+- Launcher **wajib** memverifikasi SHA-256 sebelum mengekstrak;
+  hash tidak cocok = instalasi dibatalkan.
+- Ekstensi berbahaya (`.bat`, `.ps1`, dll.) tetap ditolak; `.exe`
+  hanya untuk mod bertanda `containsExecutables`.
+- Pengguna biasa tetap hanya bisa unggah langsung ≤ 50 MB.

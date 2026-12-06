@@ -7,6 +7,7 @@ import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
 import { FileDrop } from '../components/FileDrop';
+import { MAX_UPLOAD_BYTES, MAX_SHOTS, formatBytes } from '../uploadLimits';
 
 // Safe types: archives + game assets/data only.
 const SAFE_EXT = ['.zip', '.rar', '.7z', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.tga',
@@ -17,8 +18,6 @@ const EXEC_EXT = ['.exe', '.dll', '.msi', '.scr', '.com', '.pif'];
 const SCRIPT_EXT = ['.bat', '.cmd', '.ps1', '.vbs', '.js', '.jse', '.wsf', '.wsh',
   '.hta', '.reg', '.lnk', '.sct', '.inf', '.cpl', '.msc'];
 const IMG_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'];
-const MAX_SHOTS = 5;
-const MAX_SIZE = 50 * 1024 * 1024; // Supabase free tier: 50 MB per file
 
 const extOf = (name: string) => '.' + (name.split('.').pop() ?? '').toLowerCase();
 
@@ -219,8 +218,8 @@ export default function UploadMod() {
         <FileDrop
           id="u-files"
           label={`${t('upload.fieldFiles')} *`}
-          hint={t('upload.fileTypeHint')}
-          maxSize={MAX_SIZE}
+          hint={`${t('upload.fileTypeHint')} ${t('upload.largeModHint').replace('{contact}', s.contactEmail || 'Discord')}`}
+          maxSize={MAX_UPLOAD_BYTES}
           maxFiles={1}
           required
           onFiles={onModFiles}
@@ -238,9 +237,9 @@ export default function UploadMod() {
         <FileDrop
           id="u-shots"
           label={t('upload.fieldScreenshots')}
-          hint={t('upload.shotsHint').replace('{max}', String(MAX_SHOTS)).replace('{size}', '50 MB')}
+          hint={t('upload.shotsHint').replace('{max}', String(MAX_SHOTS)).replace('{size}', formatBytes(MAX_UPLOAD_BYTES))}
           accept="image/*"
-          maxSize={MAX_SIZE}
+          maxSize={MAX_UPLOAD_BYTES}
           maxFiles={MAX_SHOTS}
           previewImages
           onFiles={onShots}

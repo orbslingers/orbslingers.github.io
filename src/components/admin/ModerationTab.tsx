@@ -7,6 +7,7 @@ import { removeObject } from '../../supabase';
 import { getFirebase } from '../../firebase';
 import { useT } from '../../i18n';
 import { Loading } from '../ui';
+import { AddExternalModForm } from './AddExternalModForm';
 
 interface Mod {
   id: string; title: string; game: string; authorName?: string;
@@ -88,6 +89,7 @@ export function ModerationTab() {
 
   return (
     <div>
+      <AddExternalModForm />
       <div className="toolbar">
         {(['pending', 'approved', 'rejected', 'all'] as const).map((f) => (
           <button key={f} className={`btn btn-sm ${filter === f ? 'btn-primary' : ''}`} onClick={() => setFilter(f)}>

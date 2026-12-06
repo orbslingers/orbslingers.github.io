@@ -26,12 +26,19 @@ service cloud.firestore {
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 120
         // Mod file must live in OUR Supabase Storage project (public object URL).
+        // Admin-only exception: external HTTPS URLs on allowed hosts
+        // (github.com / githubusercontent.com / our Supabase project) for
+        // large mods — see src/uploadLimits.ts (keep in sync).
         // TODO: replace PASTE_PROJECT_REF with the real project ref once known.
         && request.resource.data.fileUrl is string
         && request.resource.data.fileUrl.size() <= 2048
-        && request.resource.data.fileUrl.matches('https://PASTE_PROJECT_REF\\.supabase\\.co/storage/v1/object/public/(mods|screenshots)/.*')
+        && (request.resource.data.fileUrl.matches('https://PASTE_PROJECT_REF\\.supabase\\.co/storage/v1/object/public/(mods|screenshots)/.*')
+            || (isAdmin()
+                && request.resource.data.fileUrl.matches('^https://([^/]*\\.)?(github\\.com|githubusercontent\\.com)(/|$).*')))
         && request.resource.data.sha256 is string
         && request.resource.data.sha256.size() == 64
+        && (!request.resource.data.keys().hasAny(['fileSize'])
+            || request.resource.data.fileSize is int)
         // Script extensions banned for everyone; executables admin-only.
         && !request.resource.data.fileName.lower()
              .matches('.*\\.(bat|cmd|ps1|vbs|js|jse|wsf|wsh|hta|reg|lnk|sct|inf|cpl|msc)$')

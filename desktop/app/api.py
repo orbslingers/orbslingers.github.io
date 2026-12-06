@@ -5,6 +5,7 @@ import os
 import sys
 import shutil
 from dataclasses import dataclass, field
+from urllib.parse import urlparse
 
 import requests
 
@@ -151,6 +152,26 @@ def get_mod(api_key: str, project_id: str, mod_id: str) -> Mod | None:
     return _doc_to_mod(r.json())
 
 
+# External hosts allowed for admin-registered large mods (GitHub Releases etc.).
+# Keep in sync with src/uploadLimits.ts and firestore.rules.
+_EXTERNAL_HOSTS = ("github.com", "githubusercontent.com")
+
+
+def _url_allowed(url: str, supabase_url: str) -> bool:
+    """https only; host must be our Supabase project or an allowed external host."""
+    try:
+        u = urlparse(url)
+    except Exception:
+        return False
+    if u.scheme != "https" or not u.hostname:
+        return False
+    host = u.hostname.lower()
+    supa_host = (urlparse(supabase_url).hostname or "").lower()
+    if supa_host and host == supa_host:
+        return True
+    return any(host == d or host.endswith("." + d) for d in _EXTERNAL_HOSTS)
+
+
 def download_mod(mod: Mod, dest_path: str, progress_cb=None) -> None:
     """Download mod.fileUrl to dest_path with optional progress callback (0-100).
 
@@ -163,7 +184,7 @@ def download_mod(mod: Mod, dest_path: str, progress_cb=None) -> None:
     supa = (cfg.get("supabaseUrl") or "").rstrip("/")
     if not supa.lower().startswith("https://"):
         raise RuntimeError("supabaseUrl")
-    if not mod.file_url.lower().startswith(supa.lower() + "/"):
+    if not _url_allowed(mod.file_url, supa):
         raise RuntimeError("fileUrl_domain")
     with requests.get(mod.file_url, stream=True, timeout=60) as r:
         r.raise_for_status()

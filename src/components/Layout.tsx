@@ -5,6 +5,7 @@ import { useAuth } from '../auth';
 import { LangSwitcher } from './ui';
 import { FollowButton } from './FollowButton';
 import { NotificationBell } from './NotificationBell';
+import { SITE_VERSION } from '../version';
 
 export function Footer() {
   const { t } = useT();
@@ -42,6 +43,7 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <div>{t('footer.nonAffiliation')}</div>
+          <div className="muted" style={{ fontSize: '.78rem' }}>v{SITE_VERSION}</div>
         </div>
       </div>
     </footer>

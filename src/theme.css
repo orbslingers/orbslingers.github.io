@@ -721,3 +721,110 @@ input:focus, select:focus, textarea:focus {
   }
   .btn-primary::after { display: none; }
 }
+
+/* ===== UI/UX polish round 2 ===== */
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .55s ease, transform .55s cubic-bezier(.22,.9,.3,1); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal-grid { display: grid; }
+
+/* Stats banner — thin horizontal strip */
+.stat-banner {
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 10px 16px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+.stat-banner .stat-card { padding: 6px 14px; }
+.stat-banner .stat-value { font-size: 1.25rem; }
+
+/* How-it-works — 3 equal horizontal cards */
+.how-row { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .how-row { grid-template-columns: 1fr; } }
+
+/* Featured mod thumbnail — richer placeholder, image zoom on hover */
+.mod-card .mod-thumb { transition: background .2s ease; }
+.mod-card .mod-thumb .ph {
+  background:
+    radial-gradient(120% 120% at 30% 20%, rgba(53,208,127,.14), transparent 55%),
+    radial-gradient(120% 120% at 75% 80%, rgba(74,168,255,.12), transparent 55%),
+    var(--bg-3);
+  font-size: 3rem;
+}
+.mod-card:hover .mod-thumb img { transform: scale(1.04); }
+.mod-card .mod-thumb img { transition: transform .35s ease; }
+
+/* Spotlight border — card edge glows toward cursor (uses --mx/--my %) */
+.card, .glass, .step-card {
+  position: relative;
+}
+.card::before, .glass::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit;
+  padding: 1px; pointer-events: none;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(53,208,127,.55), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .25s ease;
+}
+.card:hover::before, .glass:hover::before { opacity: 1; }
+
+/* Community brand buttons */
+.btn-discord { background: #5865F2; border-color: #5865F2; color: #fff; }
+.btn-discord:hover { background: #4752c4; border-color: #4752c4; color: #fff; transform: translateY(-2px); box-shadow: 0 6px 22px rgba(88,101,242,.45); }
+.btn-youtube { background: #FF0000; border-color: #FF0000; color: #fff; }
+.btn-youtube:hover { background: #cc0000; border-color: #cc0000; color: #fff; transform: translateY(-2px); box-shadow: 0 6px 22px rgba(255,0,0,.4); }
+
+/* Hide mobile drawer on desktop (it has no positioning outside the media query) */
+.nav-drawer { display: none; }
+@media (max-width: 860px) {
+  .nav-drawer { display: flex; }
+}
+
+/* Dot-matrix pattern + ambient emerald glow */
+body {
+  background-image:
+    radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    radial-gradient(900px 480px at 50% -8%, rgba(53,208,127,.10), transparent 60%),
+    radial-gradient(1200px 600px at 80% -10%, rgba(74,168,255,.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(53,208,127,.08), transparent 55%);
+  background-size: 26px 26px, auto, auto, auto;
+}
+.glow-emerald {
+  position: relative;
+}
+.glow-emerald::after {
+  content: ''; position: absolute; inset: -30px -10px; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 80% at 50% 100%, rgba(53,208,127,.12), transparent 70%);
+}
+
+/* Hero banner contrast — darken right side so overlay text stays readable */
+.gc-slide::after, .game-hero::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent 40%, rgba(10,15,20,.72) 100%);
+}
+@media (max-width: 720px) {
+  .gc-slide::after, .game-hero::after {
+    background: linear-gradient(0deg, rgba(10,15,20,.78) 0%, transparent 55%);
+  }
+}
+
+/* Music player equalizer bars */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; margin-left: 6px; }
+.eq i {
+  width: 3px; border-radius: 2px; background: var(--teal);
+  animation: eq-bounce 1s ease-in-out infinite;
+}
+.eq i:nth-child(1) { height: 40%; animation-delay: 0s; }
+.eq i:nth-child(2) { height: 90%; animation-delay: .15s; }
+.eq i:nth-child(3) { height: 60%; animation-delay: .3s; }
+.eq i:nth-child(4) { height: 100%; animation-delay: .45s; }
+.eq.paused i { animation-play-state: paused; opacity: .4; }
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(.4); }
+  50%      { transform: scaleY(1); }
+}
+.music-player .eq i { transform-origin: bottom; }
+
+/* Stronger primary-button hover (translateY -2px + bigger glow, .25s) */
+.btn-primary:hover { transform: translateY(-2px); transition-duration: .25s; }

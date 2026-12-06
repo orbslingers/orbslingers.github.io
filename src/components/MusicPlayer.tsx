@@ -138,6 +138,7 @@ export function MusicPlayer() {
       />
       <div className="track" title={track.title}>
         {track.title}
+        <span className={`eq${playing ? '' : ' paused'}`} aria-hidden="true"><i /><i /><i /><i /></span>
         {isPlaceholder && <div className="note">{t('music.placeholder')}</div>}
       </div>
     </div>

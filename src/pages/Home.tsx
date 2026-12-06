@@ -86,44 +86,42 @@ export default function Home() {
         <GameCarousel games={games} />
       </div>
 
-      <div className="container section">
-        <div className="bento">
-          {/* Live stats */}
-          <div className="glass b-4 stat-row" style={{ display: 'flex', justifyContent: 'space-around', padding: '14px 10px' }}>
-            <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.mods) : '—'}</div><div className="stat-label">{t('home.statMods')}</div></div>
-            <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.downloads) : '—'}</div><div className="stat-label">{t('home.statDownloads')}</div></div>
-            <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.followers) : '—'}</div><div className="stat-label">{t('home.statFollowers')}</div></div>
-          </div>
-
-          {/* Recommended games */}
-          <div className="b-8">
-            <div className="section-head" style={{ marginBottom: 12 }}>
-              <h2 style={{ fontSize: '1.3rem' }}>{t('games.recommended')}</h2>
-              <Link to="/games" className="see-all">{t('common.seeAll')} →</Link>
-            </div>
-            {recommended.length === 0 ? (
-              <p className="muted">{t('games.empty')}</p>
-            ) : (
-              <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
-                {recommended.slice(0, 4).map((g) => <GameCard key={g.slug} game={g} />)}
-              </div>
-            )}
-          </div>
-
-          {/* How it works */}
-          <div className="b-4">
-            <h2 style={{ fontSize: '1.3rem', marginBottom: 12 }}>{t('home.howTitle')}</h2>
-            <div className="steps" style={{ gridTemplateColumns: '1fr' }}>
-              {[1, 2, 3].map((i) => (
-                <div className="glass step-card" key={i} style={{ paddingLeft: 56 }}>
-                  <strong>{t(`home.step${i}Title`)}</strong>
-                  <p className="muted" style={{ fontSize: '.85rem', margin: '6px 0 0' }}>{t(`home.step${i}Desc`)}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Stats — thin full-width banner */}
+      <section className="container" style={{ paddingTop: 10 }}>
+        <div className="stat-banner reveal">
+          <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.mods) : '—'}</div><div className="stat-label">{t('home.statMods')}</div></div>
+          <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.downloads) : '—'}</div><div className="stat-label">{t('home.statDownloads')}</div></div>
+          <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.followers) : '—'}</div><div className="stat-label">{t('home.statFollowers')}</div></div>
         </div>
-      </div>
+      </section>
+
+      {/* Recommended games — full-width grid */}
+      <section className="section container">
+        <div className="section-head" style={{ marginBottom: 12 }}>
+          <h2 style={{ fontSize: '1.3rem' }}>{t('games.recommended')}</h2>
+          <Link to="/games" className="see-all">{t('common.seeAll')} →</Link>
+        </div>
+        {recommended.length === 0 ? (
+          <p className="muted">{t('games.empty')}</p>
+        ) : (
+          <div className="grid reveal-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
+            {recommended.slice(0, 4).map((g, i) => <div key={g.slug} className="reveal" style={{ transitionDelay: `${i * 90}ms` }}><GameCard game={g} /></div>)}
+          </div>
+        )}
+      </section>
+
+      {/* How it works — 3 horizontal cards */}
+      <section className="section container">
+        <h2 style={{ fontSize: '1.3rem', marginBottom: 14 }}>{t('home.howTitle')}</h2>
+        <div className="steps how-row reveal-grid">
+          {[1, 2, 3].map((i, idx) => (
+            <div className="glass step-card reveal" key={i} style={{ transitionDelay: `${idx * 100}ms`, paddingLeft: 56 }}>
+              <strong>{t(`home.step${i}Title`)}</strong>
+              <p className="muted" style={{ fontSize: '.85rem', margin: '6px 0 0' }}>{t(`home.step${i}Desc`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Featured mods */}
       <section className="section container">
@@ -184,12 +182,12 @@ export default function Home() {
 
       {/* Community CTA */}
       <section className="section container">
-        <div className="glass" style={{ textAlign: 'center', padding: '36px 22px' }}>
+        <div className="glass glow-emerald" style={{ textAlign: 'center', padding: '36px 22px' }}>
           <h2 style={{ marginTop: 0 }}>{t('home.communityTitle')}</h2>
           <p className="muted">{t('home.communityDesc')}</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a className="btn btn-primary" href={s.discordUrl} target="_blank" rel="noopener noreferrer">💬 Discord</a>
-            <a className="btn btn-secondary" href={s.youtubeUrl} target="_blank" rel="noopener noreferrer">▶ YouTube</a>
+            <a className="btn btn-discord" href={s.discordUrl} target="_blank" rel="noopener noreferrer">💬 Discord</a>
+            <a className="btn btn-youtube" href={s.youtubeUrl} target="_blank" rel="noopener noreferrer">▶ YouTube</a>
             <Link className="btn btn-gold" to="/upload">⬆ {t('nav.upload')}</Link>
           </div>
         </div>

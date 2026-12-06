@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Header, Footer } from './components/Layout';
 import { SettingsProvider, useSettings } from './settings';
@@ -52,7 +52,52 @@ function MaintenanceGate({ children }: { children: React.ReactNode }) {
 
 function PageTransition({ children }: { children: React.ReactNode }) {
   const loc = useLocation();
-  return <div key={loc.pathname} className="page-enter">{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  // Scroll-reveal: observe .reveal elements inside the freshly mounted page.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !('IntersectionObserver' in window)) {
+      root?.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    root.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [loc.pathname]);
+  // Cursor spotlight: feed --mx/--my (%) to hovered cards for border glow.
+  useEffect(() => {
+    let last: HTMLElement | null = null;
+    const onMove = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement).closest?.('.card, .glass') as HTMLElement | null;
+      if (el === last) {
+        if (el) {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+          el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+        }
+        return;
+      }
+      if (last) { last.style.setProperty('--mx', '50%'); last.style.setProperty('--my', '50%'); }
+      last = el;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+        el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+      }
+    };
+    const onLeave = () => { if (last) { last.style.setProperty('--mx', '50%'); last.style.setProperty('--my', '50%'); last = null; } };
+    document.addEventListener('mousemove', onMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    return () => {
+      document.removeEventListener('mousemove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+    };
+  }, []);
+  return <div key={loc.pathname} className="page-enter" ref={ref}>{children}</div>;
 }
 
 function Shell() {

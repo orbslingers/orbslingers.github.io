@@ -89,7 +89,9 @@ export default function Workshop() {
 
   return (
     <div className="container section">
-      <h1 style={{ fontSize: '2rem' }}>{t('workshop.title')}</h1>
+      <h1 style={{ fontSize: '2rem' }}>{t('workshop.title')}
+        {s.launcherStatus === 'beta' && s.betaBadge !== false && <span className="badge beta" style={{ marginLeft: 10, verticalAlign: 'middle' }}>{t('common.beta')}</span>}
+      </h1>
       <p className="muted" style={{ maxWidth: 720 }}>{t('workshop.subtitle')}</p>
       <div className="callout">
         <span className="callout-icon" aria-hidden="true">ℹ️</span>

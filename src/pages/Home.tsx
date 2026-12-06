@@ -91,7 +91,9 @@ export default function Home() {
         </div>
       </section>
 
-      {s.announcementOn && s.announcement && <div className="announcement-bar">📢 {s.announcement}</div>}
+      {s.announcementOn && (lang === 'id' ? s.announcementId || s.announcement : s.announcement) && (
+        <div className="announcement-bar">📢 {lang === 'id' ? s.announcementId || s.announcement : s.announcement}</div>
+      )}
 
       {/* Stats — thin full-width banner (aggregate doc; hidden when empty) */}
       {stats && (

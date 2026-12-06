@@ -539,5 +539,14 @@
   "home.step2TitleComing": "Instal manual untuk sementara",
   "home.step2DescComing": "Unduh file mod dan ikuti panduan instalasi — launcher satu-klik segera hadir.",
   "about.feat2TitleComing": "Launcher segera hadir",
-  "about.feat2DescComing": "Launcher Windows sedang dikembangkan — mod dipasang manual sampai rilis."
+  "about.feat2DescComing": "Launcher Windows sedang dikembangkan — mod dipasang manual sampai rilis.",
+  "nav.status": "Status",
+  "status.title": "Status OrbSlingers",
+  "status.body": "Semua sistem berjalan normal.\n\n- **Website & Workshop**: normal\n- **Unduhan mod**: normal\n- **Launcher**: dalam beta — rilis diumumkan di halaman Download\n\nMenemukan bug? Laporkan lewat halaman Kontak dan akan kami periksa.",
+  "status.reportBug": "Menemukan bug atau sesuatu yang rusak?",
+  "admin.announcementId": "Banner pengumuman (Bahasa Indonesia)",
+  "admin.statusPage": "Halaman status (/status)",
+  "admin.statusTitle": "Judul halaman status",
+  "admin.statusText": "Teks halaman status (boleh markdown)",
+  "admin.statusTextHint": "Kosongkan untuk memakai teks bawaan."
 }

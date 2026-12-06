@@ -162,7 +162,8 @@ export default function Admin() {
               })()}
             </div>
             <div className="field"><label>{t('admin.homeText')}</label><textarea value={form.homeText} onChange={(e) => set('homeText', e.target.value)} /></div>
-            <div className="field"><label>{t('admin.announcement')}</label><input value={form.announcement} onChange={(e) => set('announcement', e.target.value)} /></div>
+            <div className="field"><label>{t('admin.announcement')}</label><input value={form.announcement} onChange={(e) => set('announcement', e.target.value)} placeholder="English" /></div>
+            <div className="field"><label>{t('admin.announcementId')}</label><input value={form.announcementId ?? ''} onChange={(e) => set('announcementId', e.target.value || undefined)} placeholder="Bahasa Indonesia (optional)" /></div>
             <div className="field">
               <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input type="checkbox" checked={!!form.announcementOn} onChange={(e) => set('announcementOn', e.target.checked)} /> {t('admin.announcementOn')}
@@ -215,6 +216,9 @@ export default function Admin() {
             <div className="field"><label>{t('admin.devBio')}</label><textarea rows={2} value={form.devBio ?? ''} onChange={(e) => set('devBio', e.target.value || undefined)} /></div>
             <div className="field"><label>{t('admin.devItch')}</label><input value={form.itchUrl ?? ''} onChange={(e) => set('itchUrl', e.target.value || undefined)} placeholder="https://orbslingers.itch.io" /></div>
             <div className="field"><label>{t('admin.devGameJolt')}</label><input value={form.gamejoltUrl ?? ''} onChange={(e) => set('gamejoltUrl', e.target.value || undefined)} placeholder="https://gamejolt.com/@…" /></div>
+            <h3>{t('admin.statusPage')}</h3>
+            <div className="field"><label>{t('admin.statusTitle')}</label><input value={form.statusTitle ?? ''} onChange={(e) => set('statusTitle', e.target.value || undefined)} placeholder={t('status.title')} /></div>
+            <div className="field"><label>{t('admin.statusText')}</label><textarea rows={4} value={form.statusText ?? ''} onChange={(e) => set('statusText', e.target.value || undefined)} placeholder={t('status.body')} /><small className="muted">{t('admin.statusTextHint')}</small></div>
             <h3>{t('admin.waveTitle')}</h3>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '.9rem' }}>
               <input type="checkbox" checked={form.waveEnabled} onChange={(e) => set('waveEnabled', e.target.checked)} /> {t('admin.waveEnabled')}

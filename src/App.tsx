@@ -26,6 +26,7 @@ const Contact = lazy(() => import('./pages/Contact'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Legal = lazy(() => import('./pages/Legal'));
 const Download = lazy(() => import('./pages/Download'));
+const Status = lazy(() => import('./pages/Status'));
 const Copyright = lazy(() => import('./pages/Copyright'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Admin = lazy(() => import('./pages/Admin'));
@@ -134,6 +135,7 @@ function Shell() {
             <Route path="/privacy" element={<Legal kind="privacy" />} />
             <Route path="/terms" element={<Legal kind="terms" />} />
             <Route path="/download" element={<Download />} />
+            <Route path="/status" element={<Status />} />
             <Route path="/copyright" element={<Copyright />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />

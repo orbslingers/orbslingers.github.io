@@ -9,6 +9,8 @@ export interface SiteSettings {
   accentColor: string;
   homeText: string;
   announcement: string;
+  /** Optional Indonesian announcement text; falls back to `announcement`. */
+  announcementId?: string;
   /** Show the announcement bar (text alone isn't enough). */
   announcementOn: boolean;
   /** Launcher release state drives every install/download CTA. */
@@ -48,6 +50,9 @@ export interface SiteSettings {
   devBio?: string;
   itchUrl?: string;
   gamejoltUrl?: string;
+  /** /status page copy — editable from Admin > Site settings. */
+  statusTitle?: string;
+  statusText?: string;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {

@@ -227,3 +227,37 @@ Untuk mod yang lebih besar, gunakan mode tautan eksternal — hanya untuk admin.
 - Ekstensi berbahaya (`.bat`, `.ps1`, dll.) tetap ditolak; `.exe`
   hanya untuk mod bertanda `containsExecutables`.
 - Pengguna biasa tetap hanya bisa unggah langsung ≤ 50 MB.
+
+## 8. Runbook operasional (soft launch)
+
+### Mode maintenance
+
+1. Buka `/admin` → tab **Pengaturan** (Site settings).
+2. Centang **Maintenance mode**, isi teks pengumuman bila perlu, **Save**.
+3. Mode maintenance **tidak mengunci akun admin** — Anda tetap bisa masuk `/admin`.
+4. Untuk mematikan: hapus centang → Save. Perubahan langsung berlaku untuk semua pengunjung (cache halaman statis GitHub Pages bisa menunda beberapa menit).
+
+### Rollback deploy
+
+- **Cara cepat (revert):** `git revert <commit-buruk>` → `git push`. Workflow `Deploy to GitHub Pages` otomatis build & deploy ulang dari `main`.
+- **Deploy manual:** GitHub → Actions → **Hotfix deploy** → *Run workflow* → branch `main`. Ini mem-build dan men-deploy ulang kondisi `main` saat ini tanpa perlu commit baru.
+- **Deploy versi lama spesifik:** checkout commit target → build lokal `npm ci && npm run build` → atau push commit revert. GitHub Pages tidak menyimpan riwayat artifact lama yang bisa di-restore langsung; revert adalah cara resmi.
+
+### Menghapus konten bermasalah
+
+- **Mod:** `/admin` → tab **Moderasi** → set status `rejected` atau `taken_down`. File di Supabase Storage bisa dihapus manual via dashboard Supabase → Storage → `mods/`.
+- **Komentar / pesan kontak uji:** tab terkait di Admin → hapus (atau **Clean test data** di Dashboard untuk reset massal data uji).
+- **Artikel News:** tab **Konten** → ubah status jadi `draft` atau hapus.
+- **Game:** tab **Games** → ubah status; slot coming-soon bisa dikosongkan fieldnya.
+
+### Memblokir pengguna
+
+- Buka `/admin` → tab **Pengguna** (daftar pengguna). Cabut hak admin bila akun dikompromikan; untuk blokir penuh sementara, nonaktifkan custom claim `admin` dan hapus konten mereka via Moderation. (Blokir email-level Firebase Auth dilakukan di Firebase Console → Authentication → user → Disable.)
+
+### Masalah umum
+
+- **Login Google gagal:** cek `public/config.js` terisi benar; Firebase Console → Authentication → pastikan Google provider aktif dan domain `orbslingers.github.io` ada di authorized domains. Error client tercatat di Firestore `errors` — lihat tab **Errors** di Admin.
+- **Upload mod gagal:** file >50 MB harus lewat tautan eksternal (README §7); pastikan bucket Supabase tidak paused (Supabase Dashboard → Project paused?); cek pesan error spesifik di tab **Errors**.
+- **Supabase dijeda (free tier):** dashboard → Restore project. Sementara itu unduhan mod langsung tidak bisa diverifikasi — tampilkan pengumuman maintenance.
+- **Kuota Firebase:** pantau Firebase Console → Usage; koleksi `errors` sudah di-rate-limit client-side.
+- **Halaman blank/error:** cek `/status` dan tab **Errors** di Admin; kirim laporan via `/contact`.

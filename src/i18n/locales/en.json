@@ -539,5 +539,14 @@
   "home.step2TitleComing": "Manual install for now",
   "home.step2DescComing": "Download the mod files and follow the install guide — the one-click launcher is on the way.",
   "about.feat2TitleComing": "Launcher on the way",
-  "about.feat2DescComing": "The Windows launcher is in development — mods install manually until it launches."
+  "about.feat2DescComing": "The Windows launcher is in development — mods install manually until it launches.",
+  "nav.status": "Status",
+  "status.title": "OrbSlingers Status",
+  "status.body": "All systems operational.\n\n- **Website & Workshop**: operational\n- **Mod downloads**: operational\n- **Launcher**: in beta — releases are announced on the Download page\n\nFound a bug? Report it via the Contact page and we will look into it.",
+  "status.reportBug": "Found a bug or something broken?",
+  "admin.announcementId": "Announcement (Indonesian)",
+  "admin.statusPage": "Status page (/status)",
+  "admin.statusTitle": "Status page title",
+  "admin.statusText": "Status page text (markdown allowed)",
+  "admin.statusTextHint": "Leave empty to use the default text."
 }

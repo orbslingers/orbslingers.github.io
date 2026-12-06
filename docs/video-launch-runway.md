@@ -1,15 +1,15 @@
 # OrbSlingers™ v1.0.0 — Video Production Package (Runway + Live Footage)
 
-Official website launch video. **90 seconds, 16:9, English.**
+Official website launch video. **90 seconds, 16:9, NO voice-over.**
 
-**The look:** a real person gave a tour of a real website — warm, alive,
-slightly imperfect — wrapped in a cinematic cold-open and endcard. The
-site footage is 100% real screen recordings. AI is used ONLY for the
-hook, transitions, particles, and the climax burst — never to fake the UI.
+**The format:** a cinematic cold-open → a real person-style tour of the
+actual website → a climax drop → endcard. All storytelling carried by
+**kinetic text overlays + music + pacing** — no narration. The site
+footage is 100% real screen recordings. AI is used ONLY for the hook,
+transitions, particles, and the climax burst — never to fake the UI.
 
-**How to use:** prepend the GLOBAL STYLE BLOCK to every AI generation
-prompt. Shots marked `TYPE: AI` are fully generated. `TYPE: LIVE+` = real
-screen recording + light AI grading/particles in post.
+**Why this works:** silent launch videos feel premium and let the product
+speak. The kinetic type does the "narration" job.
 
 ---
 
@@ -51,13 +51,12 @@ oversaturated, cartoon, low resolution, cropped subject, uncanny faces
    pause again. Never constant-speed robotic scrolling.
 3. **Breathing room.** Hold each screen 1–2 seconds before cutting. A tour,
    not a slideshow.
-4. **One imperfect take is fine.** A tiny scroll hiccup or a 200ms lag
-   reads as human. Don't retake everything to make it sterile.
-5. **Voice-over with warmth.** Record your own voice if possible —
-   conversational, slightly unscripted. If using AI voice, pick a natural
-   conversational voice (not the "movie trailer" one), moderate pace,
-   real pauses.
-6. **Music sits UNDER the voice.** Duck music -8dB when VO speaks.
+4. **One imperfect take is fine.** A tiny scroll hiccup reads as human.
+   Don't retake everything to make it sterile.
+5. **Music IS the voice.** Without narration, the music carries emotion —
+   pick a track with a clear build and a real drop.
+6. **Kinetic type is the narration.** Short phrases, 2–4 words max, in
+   Oxanium/Plus Jakarta Sans, animated with ease-out.
 7. **Let the UI be the star.** No particles ON the text, no HUD frames
    covering buttons. Atmosphere at the edges only.
 
@@ -65,12 +64,13 @@ oversaturated, cartoon, low resolution, cropped subject, uncanny faces
 
 ## SHOT LIST — 1:30 (all times m:ss)
 
-### ACT 1 — CINEMATIC COLD OPEN (0:00–0:10) — AI
+### ACT 1 — CINEMATIC COLD OPEN (0:00–0:12) — AI
 
 | # | Time | Type | Duration | Content |
 |---|------|------|----------|---------|
 | 1 | 0:00–0:05 | AI | 5s | **HOOK** — orb ricochets through darkness, marble-shooter style (prompts below) |
-| 2 | 0:05–0:10 | AI→POST | 5s | Light burst collapses inward → real logo fades in on `#080d14` with ember particles (post overlay). VO starts at 0:06 |
+| 2 | 0:05–0:10 | AI→POST | 5s | Light burst collapses inward → real logo fades in on `#080d14` with ember particles (post). **Overlay:** `something is coming` (small, fades) |
+| 3 | 0:10–0:12 | POST | 2s | **OrbSlingers™** fades in under logo — title card |
 
 #### Shot 1 — HOOK prompts (generate 4, pick strongest):
 
@@ -109,32 +109,32 @@ camera, shallow depth of field, rim lighting, cinematic 16:9.
 
 ---
 
-### ACT 2 — THE TOUR BEGINS (0:10–0:55) — LIVE+ (the human core)
+### ACT 2 — THE TOUR (0:12–0:55) — LIVE+ (the human core)
 
-Real screen recordings, natural cursor, VO over the top. Light film grain
-+ vignette + subtle ember particles at frame edges (post) to blend with
-the cinematic bookends.
+Real screen recordings, natural cursor. Light film grain + vignette +
+subtle ember particles at frame edges (post) to blend with the
+cinematic bookends. **Kinetic text does the talking.**
 
-| # | Time | Live action | VO line (English) | Overlay text (post, minimal) |
-|---|------|-------------|-------------------|------------------------------|
-| 3 | 0:10–0:16 | Homepage hero, gentle scroll | "This is OrbSlingers — our official home on the web." | — |
-| 4 | 0:16–0:24 | Showcase card Zuma Luxury Reborn; hover, purple border ignites | "Mods and original projects — for Zuma, Luxor, and the marble shooters we grew up on." | `Mods & Originals` |
-| 5 | 0:24–0:30 | Badge `Mod` + `Requires Zuma Deluxe` disclaimer | "Everything fan-made is clearly labeled — because honesty matters." | `Fan-made. Clearly labeled.` |
-| 6 | 0:30–0:37 | /workshop → type "zuma" → results filter | "The Workshop is in beta — search, rate, review community mods." | `Workshop Beta` |
-| 7 | 0:37–0:43 | Open a mod → stars → click one | "Found something good? Rate it. Found something broken? Tell us." | — |
-| 8 | 0:43–0:48 | Click heart → favorite fills | "Save your favorites for later." | — |
-| 9 | 0:48–0:55 | Click Install → dialog (launcher/manual fallback) → /download | "Installing is one click — and if the launcher's not ready yet, you still get a clean manual download." | `One-click install` |
+| # | Time | Live action | Text overlay (English) | Music |
+|---|------|-------------|------------------------|-------|
+| 4 | 0:12–0:18 | Homepage hero, gentle scroll | `Sling Orbs. Build Worlds.` | Intro groove starts |
+| 5 | 0:18–0:26 | Showcase card Zuma Luxury Reborn; hover → purple border | `Mods & Originals` + `OrbSlingers Pick` badge highlight | Build |
+| 6 | 0:26–0:31 | Badge `Mod` + `Requires Zuma Deluxe` disclaimer | `Fan-made. Clearly labeled.` | Build |
+| 7 | 0:31–0:38 | /workshop → type "zuma" → results filter | `The Workshop — Beta` | Snare enters |
+| 8 | 0:38–0:43 | Open a mod → stars → click one | `Rate. Review. Favorite.` | Snare |
+| 9 | 0:43–0:48 | Click heart → favorite fills | `One-click install` | Snare |
+| 10 | 0:48–0:55 | Install dialog → /download launcher section | `Coming soon.` (small, honest) | Snare → pre-drop |
 
 ---
 
 ### ACT 3 — THE DETAILS (0:55–1:15) — LIVE+
 
-| # | Time | Live action | VO line | Overlay |
-|---|------|-------------|---------|---------|
-| 10 | 0:55–1:00 | Language switcher → Bahasa Indonesia → UI changes | "Seven languages — the site just speaks yours." | `7 languages` |
-| 11 | 1:00–1:06 | Music player → play → equalizer bars | "And yeah — there's music. Our own soundtrack, when we say original we mean it." | — |
-| 12 | 1:06–1:11 | Google login → Follow Blitz Orb → bell badge | "Follow a game, get notified the moment it ships." | `Follow for launch news` |
-| 13 | 1:11–1:15 | /news → scroll Welcome article | "News, updates, release notes — all here." | — |
+| # | Time | Live action | Text overlay | Music |
+|---|------|-------------|--------------|-------|
+| 11 | 0:55–1:00 | Language switcher → Bahasa Indonesia → UI changes | `7 languages` | Build |
+| 12 | 1:00–1:06 | Music player → play → equalizer bars | `Original Soundtrack` (only if flagged in Admin) | Build peak |
+| 13 | 1:06–1:11 | Google login → Follow Blitz Orb → bell badge | `Follow for launch news` | Build peak |
+| 14 | 1:11–1:15 | /news → scroll Welcome article | `News & updates` | Build peak |
 
 ---
 
@@ -142,9 +142,9 @@ the cinematic bookends.
 
 | # | Time | Type | Duration | Content |
 |---|------|------|----------|---------|
-| 14 | 1:15–1:22 | AI+POST | 7s | **CLIMAX** — particle burst ring expands (AI), slam-cut into 4-up grid of your best screenshots with speed ramps, kinetic type **`v1.0.0`** + 2-frame shake. Music DROP. VO: "Version one point oh — it's live." |
+| 15 | 1:15–1:22 | AI+POST | 7s | **CLIMAX** — particle burst ring expands (AI), slam-cut into 4-up grid of best screenshots with speed ramps, kinetic type **`v1.0.0`** + 2-frame shake. **Music DROP.** Text: `It's live.` |
 
-**Shot 14 burst prompt:**
+**Shot 15 burst prompt:**
 ```
 Cinematic burst of a luminous violet orb exploding outward into a perfect
 symmetric ring of emerald and violet light particles and fine glass
@@ -154,8 +154,8 @@ dramatic rim lighting, high contrast, photorealistic, 16:9 cinema.
 
 | # | Time | Type | Duration | Content |
 |---|------|------|----------|---------|
-| 15 | 1:22–1:27 | POST | 5s | Real logo centered, gentle float, god-ray from top. URL types in: `orbslingers.github.io` |
-| 16 | 1:27–1:30 | POST | 3s | CTA pills materialize: `💬 Discord` `▶ YouTube`. Fade to black, reverb tail |
+| 16 | 1:22–1:27 | POST | 5s | Real logo centered, gentle float, god-ray from top. URL types in: `orbslingers.github.io` |
+| 17 | 1:27–1:30 | POST | 3s | CTA pills materialize: `💬 Discord` `▶ YouTube`. Fade to black, music reverb tail |
 
 **End card (exact):**
 ```
@@ -168,71 +168,50 @@ orbslingers.github.io
 
 ---
 
-## FULL VOICE-OVER SCRIPT (English, ~70s — record your own voice)
+## MUSIC & SOUND (no voice — music is the voice)
 
-Read naturally, don't rush. `[pause]` = beat. Total ≈ 70s over the tour.
+- **Track:** pick something with a real build + drop — your "ZCHF Calm"
+  ambient loop won't cut it for a launch video. Use an epic-but-clean
+  electronic/cinematic track (YouTube Audio Library, Epidemic Sound free
+  tier, or your own track if it has energy).
+- **Structure:** 0:00–0:12 dark ambient intro → 0:12 groove enters →
+  0:30 percussion → 1:15 DROP → 1:22 resolve → 1:30 tail.
+- **SFX (subtle, don't overdo):** orb whoosh on hook hits, soft tick on
+  text overlays, impact on `v1.0.0` slam, shimmer on logo reveal.
+- **Mix:** music -14 LUFS master, SFX peaks -6dB.
 
-```
-[0:05] What if your favorite marble shooter had a workshop
-[0:09] built by fans, for fans?
+## KINETIC TEXT STYLE (all overlays)
 
-[0:12] This is OrbSlingers — version one point oh.
-[0:16] Mods and original projects, for Zuma, Luxor,
-       and the classics we grew up on.
-[0:22] Everything fan-made is clearly labeled.
-       Because honesty matters.
-
-[0:30] The Workshop is in beta — search, rate, review.
-[0:37] Found something good? Rate it.
-       Found something broken? Tell us.
-[0:43] Save your favorites.
-
-[0:48] And installing? One click.
-       Launcher not ready yet? Clean manual download anyway.
-
-[0:55] Seven languages — the site just speaks yours.
-[1:00] There's music too. And when we say "original
-       soundtrack", we mean it.
-
-[1:06] Follow a game — get notified the moment it ships.
-[1:11] News, updates, release notes. All here.
-
-[1:15] Version one point oh.
-       It's live.
-[1:22] OrbSlingers dot github dot io.
-       Come sling some orbs with us.
-```
-
-**Delivery notes:** warm, confident, slightly conversational — like showing
-a friend something you're proud of. Slight smile on "come sling some orbs
-with us." No trailer-voice.
-
----
+- Font: **Oxanium** 700/800 for headlines, **Plus Jakarta Sans** for small
+  text — same as the site
+- Animation: slide-up + fade, 80ms ease-out; `v1.0.0` gets impact shake
+- Position: lower-third or upper-left third — never covering buttons/UI
+- Color: white primary, emerald `#10b981` accent, purple `#8b5cf6` secondary
+- Duration: each phrase 1.5–2.5s, appears on the beat
 
 ## RECORDING CHECKLIST
 
 - [ ] accentColor = `#10b981` in Admin → Site settings
 - [ ] OBS 1080p60, browser zoom 110–125%, all notifications OFF
-- [ ] Record each segment 2–3×, keep the most natural take (not the
-      "perfect" one)
+- [ ] Record each segment 2–3×, keep the most natural take
 - [ ] Cursor at 100% speed — no smoothing plugins
 - [ ] Scroll like a human: pause, drift, pause
 - [ ] Pause 1s on the purple card border hover so the glow reads
 - [ ] Login segment: demo account, or blur name/email in post
 - [ ] Music player: let equalizer run ~3s before cutting away
-- [ ] Record VO in a quiet room, closet/blanket trick for dry sound;
-      light room reverb is fine — don't over-process
+- [ ] `/status` page is a bonus shot — include if time allows
 
 ## EDITING NOTES (post)
 
-- Music under VO at -8dB; SFX whooshes only on ACT 1/4 transitions
 - Film grain + vignette on ALL footage (unifies live + AI shots)
 - Ember particles at frame edges only — never over text/buttons
-- Kinetic type `v1.0.0`: Oxanium 800, ease-out 80ms, 2-frame shake
+- Speed ramps: 80% on intro push-ins, 100–130% in montage, 80% on climax
+- Transitions: whip-pan / zoom-through / light-leak between acts;
+  plain cuts inside the tour (keep it human)
 - Export 1080p30 H.264, 12–20 Mbps
 
 ## AI SHOT COUNT
 
-- Fully AI: 2 (hook orb + transition optional) + climax burst = ~3
+- Fully AI: 2 (hook orb + climax burst) + optional glass-panel transition
 - Live+grade: ~10
-- Post-only: endcard, CTA, kinetic type, VO
+- Post-only: endcard, CTA, kinetic type, all text overlays

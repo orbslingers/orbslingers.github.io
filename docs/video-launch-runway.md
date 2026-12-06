@@ -168,17 +168,38 @@ orbslingers.github.io
 
 ---
 
-## MUSIC & SOUND (no voice — music is the voice)
+## MUSIC & SOUND — multi-track cue sheet (no voice — music is the voice)
 
-- **Track:** pick something with a real build + drop — your "ZCHF Calm"
-  ambient loop won't cut it for a launch video. Use an epic-but-clean
-  electronic/cinematic track (YouTube Audio Library, Epidemic Sound free
-  tier, or your own track if it has energy).
-- **Structure:** 0:00–0:12 dark ambient intro → 0:12 groove enters →
-  0:30 percussion → 1:15 DROP → 1:22 resolve → 1:30 tail.
-- **SFX (subtle, don't overdo):** orb whoosh on hook hits, soft tick on
-  text overlays, impact on `v1.0.0` slam, shimmer on logo reveal.
-- **Mix:** music -14 LUFS master, SFX peaks -6dB.
+Use **multiple ZCHF tracks** — one per act — so the energy shifts with the
+story instead of one loop for 90 seconds. Match energy to the act, not
+just mood.
+
+> **Isi slot trek di bawah dengan judul + file ZCHF Anda** (URL Supabase
+> atau file lokal). Playlist situs hanya memuat 1 trek; trek lain ada di
+> dashboard Supabase → Storage → `music/<uid>/` atau folder lokal Anda.
+
+| Act | Time | Slot trek | Energy yang dibutuhkan | Kenapa |
+|-----|------|-----------|------------------------|--------|
+| Cold open | 0:00–0:12 | **Trek A — Ambient/Intro** (mis. trek ZCHF paling tenang) | Dark, sparse, drone-like, no drums | Membangun misteri sebelum reveal |
+| Tour – Act 2 | 0:12–0:55 | **Trek B — Groove** (mid-tempo, ada ritme) | Steady pulse, curious | Menggerakkan tour tanpa terburu-buru |
+| Details – Act 3 | 0:55–1:15 | **Trek C — Build** (naik bertenaga) | Rising energy, layers masuk | Eskalasi menuju klimaks |
+| Climax | 1:15–1:22 | **Trek D — Drop** (paling energetic) ATAU potongan drop dari Trek C | Peak, punchy | `v1.0.0` butuh impact |
+| Endcard | 1:22–1:30 | Kembali ke **Trek A** (outro) atau tail Trek D | Resolve, calm | Penutup hangat |
+
+**Aturan crossfade:**
+- Crossfade 1.0–1.5 detik di batas act, tepat di bar musik (bukan di tengah)
+- Trek B→C di 0:55: entry perkusi C harus terdengar masuk barengan overlay `7 languages`
+- Trek D drop harus **tepat** di frame `v1.0.0` (1:15) — timing paling penting di seluruh video
+- Akhiri dengan reverb tail 1.5–2 detik setelah fade out
+
+**SFX (tipis, jangan berisik):**
+- Orb whoosh di hook hits (0:00–0:08)
+- Soft tick tiap kinetic text muncul (vol -18dB, nyaris subliminal)
+- Impact hit di `v1.0.0` slam (0:15)
+- Shimmer halus saat logo reveal (0:10)
+- Siapa tahu: gunakan trek ZCHF instrumental — hindari trek dengan vokal yang bentrok dengan text overlay
+
+**Mix:** music -14 LUFS master, SFX peaks -6dB.
 
 ## KINETIC TEXT STYLE (all overlays)
 
@@ -209,6 +230,87 @@ orbslingers.github.io
 - Transitions: whip-pan / zoom-through / light-leak between acts;
   plain cuts inside the tour (keep it human)
 - Export 1080p30 H.264, 12–20 Mbps
+
+## DETAIL PER BABAK (color grade + transisi + timing)
+
+| Babak | Color grade | Transisi masuk | Transisi keluar |
+|-------|-------------|----------------|-----------------|
+| Cold open | Kontras tinggi, ungu dalam, sedikit teal di shadow | — (dari hitam) | Light-burst collapse → logo |
+| Tour Act 2 | Natural UI, teal-shadow lembut, vignette | Fade dari logo 0:12 | Whip-pan ke Workshop 0:31 |
+| Details Act 3 | Sama, tambah warmth tipis di highlight | Cut halus 0:55 | Pre-drop riser 1:15 |
+| Climax | Saturasi +10%, highlight hangat, shake 2 frame | Smash-cut dari news | Zoom-out ke logo |
+| Endcard | Kembali natural, god-ray hangat | — | Fade ke hitam + reverb |
+
+## TIMING OVERLAY (presisi — overlay muncul di beat musik)
+
+| Waktu | Teks | Durasi tampil | Posisi |
+|-------|------|---------------|--------|
+| 0:05–0:09 | `something is coming` | 4s, fade out | Center, kecil |
+| 0:10–0:12 | `OrbSlingers™` | 2s | Center, besar |
+| 0:14–0:17 | `Sling Orbs. Build Worlds.` | 3s | Lower-third kiri |
+| 0:19–0:24 | `Mods & Originals` | 5s | Lower-third |
+| 0:26–0:30 | `Fan-made. Clearly labeled.` | 4s | Lower-third |
+| 0:31–0:35 | `The Workshop — Beta` | 4s | Upper-left |
+| 0:38–0:41 | `Rate. Review. Favorite.` | 3s | Lower-third |
+| 0:43–0:46 | `One-click install` | 3s | Lower-third |
+| 0:50–0:54 | `Coming soon.` | 4s, kecil | Lower-third kanan |
+| 0:55–0:58 | `7 languages` | 3s | Center-kiri |
+| 1:00–1:05 | `Original Soundtrack`* | 5s | Lower-third |
+| 1:06–1:10 | `Follow for launch news` | 4s | Lower-third |
+| 1:11–1:14 | `News & updates` | 3s | Lower-third |
+| 1:15–1:20 | `v1.0.0` + `It's live.` | 5s, impact | Center raksasa |
+| 1:22–1:26 | `orbslingers.github.io` | 4s, typewriter | Center |
+| 1:27–1:30 | CTA pills | hold | Center |
+
+\* hanya jika trek ditandai `original` di Admin → Music.
+
+## TRANSISI CHEAT-SHEET
+
+- **Hook → Logo:** light-burst collapse (AI shot 2)
+- **Logo → Tour:** fade 0.5s + film grain match
+- **Antar shot tour:** hard cut (manusiawi) — whip-pan hanya di 0:31
+  (Home→Workshop) dan 1:15 (News→Climax smash-cut)
+- **Climax → Endcard:** zoom-out particle → logo fade-in
+- **Akhir:** fade ke hitam 1s + audio tail 1.5s
+
+## THUMBNAIL (YouTube)
+
+Frame terbaik: **0:10–0:12 logo reveal** atau **1:15 klimaks `v1.0.0`**.
+Buat 1280×720: logo kiri, `v1.0.0` kanan, sub-teks `Official Website —
+Now Live`, palet ungu/emerald. Thumbnail menentukan 50% CTR — jangan pakai
+frame biasa.
+
+## YOUTUBE DESCRIPTION TEMPLATE (paste saat upload)
+
+```
+OrbSlingers™ v1.0.0 — Official Website is LIVE! 🎉
+
+🔗 Website: https://orbslingers.github.io
+💬 Discord: https://discord.com/invite/je556JzkSc
+▶ YouTube: https://www.youtube.com/@MrUpdateZuma
+
+What's inside:
+• Mods & Original Projects — Zuma Luxury Reborn, Zuma Legacy HD & Classic,
+  Zuma Nelux Prime, and original project Blitz Orb (coming soon!)
+• Workshop (Beta) — community mods, search, ratings, comments, favorites
+• 7 languages — English, Bahasa Indonesia, Español, Português, Русский,
+  中文, 日本語
+• Ambient soundtrack + follow notifications
+• One-click install via Windows launcher (coming soon — safe manual
+  downloads available now)
+
+Every mod is SHA-256 verified. Every submission is human-reviewed.
+
+Timestamps:
+0:00 Hook
+0:12 Website reveal
+0:31 Workshop
+0:55 Languages & music
+1:15 v1.0.0 — It's live
+1:22 End card
+
+Found a bug? Contact form on the site goes straight to the dev.
+```
 
 ## AI SHOT COUNT
 

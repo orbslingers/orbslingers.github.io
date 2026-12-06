@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { getFirebase } from '../../firebase';
+import { getSupabase, getSupabaseUid, publicObjectUrl } from '../../supabase';
 import { DEFAULT_SETTINGS, type MusicTrack } from '../../settings';
 import { useT } from '../../i18n';
 import { Loading } from '../ui';
@@ -21,6 +22,7 @@ export function MusicTab() {
   const [newSrc, setNewSrc] = useState('');
   const [localFiles, setLocalFiles] = useState<string[]>([]);
   const [confirmDel, setConfirmDel] = useState<number | null>(null);
+  const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -61,6 +63,18 @@ export function MusicTab() {
     } catch { return false; }
   };
 
+  // Upload audio ke Supabase bucket 'music' (admin-only via RLS), simpan URL publik.
+  const uploadAudio = async (f: File): Promise<string> => {
+    const sb = getSupabase();
+    const suid = getSupabaseUid();
+    if (!sb || !suid) throw new Error('no-session');
+    const safe = f.name.replace(/[^\w.\-]+/g, '_');
+    const path = `${suid}/music-${Date.now()}-${safe}`;
+    const up = await sb.storage.from('music').upload(path, f, { contentType: f.type || 'audio/mpeg' });
+    if (up.error) throw up.error;
+    return publicObjectUrl('music', path);
+  };
+
   const addTrack = () => {
     if (!newTitle.trim() || !validSrc(newSrc)) { setError(t('admin.musicInvalid')); return; }
     setError('');
@@ -68,16 +82,24 @@ export function MusicTab() {
     setNewTitle(''); setNewSrc('');
   };
 
-  const onPickLocal = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onPickLocal = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
     if (!AUDIO_EXT.test(f.name)) { setError(t('admin.musicInvalid')); return; }
     if (f.size > MAX_AUDIO_BYTES) { setError(t('admin.musicTooBig')); return; }
     setError('');
-    const title = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
-    setNewTitle(title);
-    setNewSrc(`/assets/music/${f.name}`);
+    setUploading(true);
+    try {
+      const url = await uploadAudio(f);
+      const title = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+      setNewTitle(title);
+      setNewSrc(url);
+    } catch {
+      setError(t('admin.musicUploadFailed'));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const move = (i: number, dir: -1 | 1) => {
@@ -123,7 +145,9 @@ export function MusicTab() {
 
       <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}>
         <input ref={fileInput} type="file" accept="audio/*" style={{ display: 'none' }} onChange={onPickLocal} />
-        <button className="btn btn-sm" onClick={() => fileInput.current?.click()}>{t('admin.musicPickFile')}</button>
+        <button className="btn btn-sm" onClick={() => fileInput.current?.click()} disabled={uploading}>
+          {uploading ? t('common.loading') : t('admin.musicPickFile')}
+        </button>
         {localFiles.length > 0 && (
           <select value={newSrc.startsWith('/assets/music/') ? newSrc : ''} onChange={(e) => { setNewSrc(e.target.value); if (!newTitle) setNewTitle(e.target.value.split('/').pop()!.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')); }} aria-label={t('admin.musicPickExisting')}>
             <option value="">{t('admin.musicPickExisting')}</option>

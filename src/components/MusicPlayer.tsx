@@ -75,6 +75,19 @@ export function MusicPlayer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, index, track?.src]);
 
+  // Skip tracks that fail to load (404 / unsupported codec) instead of
+  // stalling on a dead track — loops through the rest of the playlist.
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!ready || !a) return;
+    const onError = () => {
+      setPlaying(false);
+      setIndex((i) => (playlist.length > 1 ? (i + 1) % playlist.length : i));
+    };
+    a.addEventListener('error', onError);
+    return () => a.removeEventListener('error', onError);
+  }, [ready, playlist.length]);
+
   // Persist prefs.
   useEffect(() => { savePrefs({ volume, muted, index }); }, [volume, muted, index]);
 

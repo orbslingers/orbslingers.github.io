@@ -20,7 +20,8 @@
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
   ('mods',        'mods',        true, 52428800, null),  -- 50 MB (free tier max)
-  ('screenshots', 'screenshots', true, 10485760, null)   -- 10 MB
+  ('screenshots', 'screenshots', true, 10485760, null),  -- 10 MB
+  ('music',       'music',       true, 10485760, null)   -- 10 MB audio
 on conflict (id) do update set public = excluded.public,
                           file_size_limit = excluded.file_size_limit;
 
@@ -97,6 +98,36 @@ create policy "shots_delete_owner"
 on storage.objects for delete to public
 using (
   bucket_id = 'screenshots'
+  and ((storage.foldername(name))[1] = (select auth.jwt()->>'sub')
+       or auth.jwt()->>'email' = 'kartunisasional@gmail.com')
+);
+
+-- ---------- 5. POLICY: music bucket (audio saja, untuk playlist latar) ----------
+drop policy if exists "music_insert" on storage.objects;
+drop policy if exists "music_update_owner" on storage.objects;
+drop policy if exists "music_delete_owner" on storage.objects;
+
+create policy "music_insert"
+on storage.objects for insert to public
+with check (
+  bucket_id = 'music'
+  and auth.jwt()->>'email' = 'kartunisasional@gmail.com'
+  and (storage.foldername(name))[1] = (select auth.jwt()->>'sub')
+  and name ~* '\.(mp3|ogg|wav|m4a|flac|opus)$'
+);
+
+create policy "music_update_owner"
+on storage.objects for update to public
+using (
+  bucket_id = 'music'
+  and ((storage.foldername(name))[1] = (select auth.jwt()->>'sub')
+       or auth.jwt()->>'email' = 'kartunisasional@gmail.com')
+);
+
+create policy "music_delete_owner"
+on storage.objects for delete to public
+using (
+  bucket_id = 'music'
   and ((storage.foldername(name))[1] = (select auth.jwt()->>'sub')
        or auth.jwt()->>'email' = 'kartunisasional@gmail.com')
 );

@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebase } from '../../firebase';
 import { useT } from '../../i18n';
+import { renderMarkdown } from '../../markdown';
 import { Loading } from '../ui';
 
 interface NewsItem {
@@ -82,7 +83,17 @@ export function NewsTab() {
         <div className="field"><label>{t('admin.newsCover')}</label>
           <input value={form.coverUrl} onChange={(e) => setForm({ ...form, coverUrl: e.target.value })} placeholder="https://… (opsional)" /></div>
         <div className="field"><label>{t('admin.newsBody')}</label>
-          <textarea rows={10} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} maxLength={20000} /></div>
+          <textarea rows={10} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} maxLength={20000} />
+          <small className="muted">{t('admin.newsMarkdownHint')}</small>
+        </div>
+        {form.body.trim() && (
+          <div className="field">
+            <label>{t('admin.legalPreview')}</label>
+            <div className="glass" style={{ padding: '12px 16px', maxHeight: 260, overflow: 'auto' }}>
+              <div className="md-body">{renderMarkdown(form.body)}</div>
+            </div>
+          </div>
+        )}
         <div className="field">
           <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <input type="checkbox" checked={form.status === 'published'} onChange={(e) => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })} />

@@ -16,6 +16,7 @@ import { NewsTab } from '../components/admin/NewsTab';
 import { DashboardTab } from '../components/admin/DashboardTab';
 import { FeaturedModsPicker } from '../components/admin/FeaturedModsPicker';
 import { GamesTab } from '../components/admin/GamesTab';
+import { ErrorsTab } from '../components/admin/ErrorsTab';
 import { getSupabase, getSupabaseUid, publicObjectUrl } from '../supabase';
 
 async function checkAdmin(): Promise<boolean> {
@@ -32,7 +33,7 @@ async function checkAdmin(): Promise<boolean> {
   return u.email?.toLowerCase() === config.adminEmail.toLowerCase();
 }
 
-type Tab = 'dashboard' | 'settings' | 'content' | 'mods' | 'games' | 'reports' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast';
+type Tab = 'dashboard' | 'settings' | 'content' | 'mods' | 'games' | 'reports' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast' | 'errors';
 
 export default function Admin() {
   const { t } = useT();
@@ -103,6 +104,7 @@ export default function Admin() {
     { id: 'music', label: t('admin.tabs.music') },
     { id: 'legal', label: t('admin.tabs.legal') },
     { id: 'broadcast', label: t('admin.tabs.broadcast') },
+    { id: 'errors', label: t('admin.errorsTitle') },
   ];
 
   return (
@@ -163,6 +165,24 @@ export default function Admin() {
             <div className="field"><label>{t('admin.announcement')}</label><input value={form.announcement} onChange={(e) => set('announcement', e.target.value)} /></div>
             <div className="field">
               <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input type="checkbox" checked={!!form.announcementOn} onChange={(e) => set('announcementOn', e.target.checked)} /> {t('admin.announcementOn')}
+              </label>
+            </div>
+            <div className="field">
+              <label>{t('admin.launcherStatus')}</label>
+              <select value={form.launcherStatus ?? 'beta'} onChange={(e) => set('launcherStatus', e.target.value as SiteSettings['launcherStatus'])}>
+                <option value="coming-soon">{t('admin.launcherComingSoon')}</option>
+                <option value="beta">{t('admin.launcherBeta')}</option>
+                <option value="released">{t('admin.launcherReleased')}</option>
+              </select>
+            </div>
+            <div className="field">
+              <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input type="checkbox" checked={form.betaBadge !== false} onChange={(e) => set('betaBadge', e.target.checked)} /> {t('admin.betaBadge')}
+              </label>
+            </div>
+            <div className="field">
+              <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input type="checkbox" checked={form.maintenance} onChange={(e) => set('maintenance', e.target.checked)} /> {t('admin.maintenanceOn')}
               </label>
             </div>
@@ -190,6 +210,11 @@ export default function Admin() {
             <div className="field"><label>{t('admin.gameInfoStatus')}</label><input value={form.gameInfo?.status ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), status: e.target.value })} placeholder="In Development / Released / …" /></div>
             <div className="field"><label>{t('admin.gameInfoLink')}</label><input value={form.gameInfo?.linkUrl ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), linkUrl: e.target.value })} placeholder="https://…" /></div>
             <div className="field"><label>{t('admin.gameInfoLinkLabel')}</label><input value={form.gameInfo?.linkLabel ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), linkLabel: e.target.value })} /></div>
+            <h3>{t('admin.devCard')}</h3>
+            <div className="field"><label>{t('admin.devPhoto')}</label><input value={form.devPhoto ?? ''} onChange={(e) => set('devPhoto', e.target.value || undefined)} placeholder="https://…" /></div>
+            <div className="field"><label>{t('admin.devBio')}</label><textarea rows={2} value={form.devBio ?? ''} onChange={(e) => set('devBio', e.target.value || undefined)} /></div>
+            <div className="field"><label>{t('admin.devItch')}</label><input value={form.itchUrl ?? ''} onChange={(e) => set('itchUrl', e.target.value || undefined)} placeholder="https://orbslingers.itch.io" /></div>
+            <div className="field"><label>{t('admin.devGameJolt')}</label><input value={form.gamejoltUrl ?? ''} onChange={(e) => set('gamejoltUrl', e.target.value || undefined)} placeholder="https://gamejolt.com/@…" /></div>
             <h3>{t('admin.waveTitle')}</h3>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '.9rem' }}>
               <input type="checkbox" checked={form.waveEnabled} onChange={(e) => set('waveEnabled', e.target.checked)} /> {t('admin.waveEnabled')}
@@ -218,6 +243,7 @@ export default function Admin() {
       {tab === 'legal' && <LegalTab />}
       {tab === 'broadcast' && <BroadcastTab />}
       {tab === 'content' && <NewsTab />}
+      {tab === 'errors' && <ErrorsTab />}
     </div>
   );
 }

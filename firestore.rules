@@ -180,5 +180,24 @@ service cloud.firestore {
       allow write: if isAdmin();         // ONLY admins can change settings
     }
 
+    // Public aggregate stats for the home banner — written by admin only.
+    match /stats/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Client-side error reports — anyone may submit (no personal data),
+    // only admins can read. Fields are strictly validated.
+    match /errors/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['message','path','ua','at'])
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.path is string
+        && request.resource.data.path.size() <= 200
+        && request.resource.data.ua is string
+        && request.resource.data.ua.size() <= 200;
+      allow read, update, delete: if isAdmin();
+    }
+
   }
 }

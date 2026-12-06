@@ -4,6 +4,7 @@ import {
   orderBy, query, serverTimestamp, updateDoc, deleteDoc, where,
 } from 'firebase/firestore';
 import { removeObject } from '../../supabase';
+import { formatDate } from '../../date';
 import { getFirebase } from '../../firebase';
 import { useT } from '../../i18n';
 import { Loading } from '../ui';
@@ -168,7 +169,7 @@ export function ReportsTab() {
               <span className="badge">{t(`report.cat.${r.category ?? 'other'}`)}</span>
               <strong>{r.targetTitle ?? r.targetUrl ?? '—'}</strong>
               <span className="muted" style={{ fontSize: '.78rem' }}>
-                {r.type} · {r.createdAt?.toDate?.().toLocaleString()}
+                {r.type} · {formatDate(r.createdAt, 'en')}
                 {r.reporterName ? ` · ${r.reporterName}` : ''}
                 {r.reporterEmail ? ` · ${r.reporterEmail}` : ''}
               </span>

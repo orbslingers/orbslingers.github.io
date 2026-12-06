@@ -7,7 +7,7 @@ import { useT } from '../../i18n';
 import { Loading } from '../ui';
 
 const EMPTY: Game = {
-  slug: '', title: '', status: 'coming-soon', recommended: false, featuredOrder: 0,
+  slug: '', title: '', type: 'mod', status: 'coming-soon', recommended: false, featuredOrder: 0,
   platform: [], links: [], tags: [],
 };
 
@@ -118,6 +118,37 @@ export function GamesTab() {
         <div className="field"><label>{t('admin.gameEdition')}</label>
           <input value={e.edition ?? ''} onChange={(ev) => set('edition', ev.target.value || undefined)} placeholder="HD / Classic / Reborn" /></div>
 
+        {/* Classification: mod vs original + base-game requirements */}
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <label>{t('admin.gameType')}</label>
+            <select value={e.type ?? 'mod'} onChange={(ev) => set('type', ev.target.value as Game['type'])}>
+              <option value="mod">{t('admin.gameTypeMod')}</option>
+              <option value="original">{t('admin.gameTypeOriginal')}</option>
+            </select>
+          </div>
+          <div className="field" style={{ flex: 2, minWidth: 200 }}>
+            <label>{t('admin.gameBaseGame')}</label>
+            <input value={e.baseGame ?? ''} onChange={(ev) => set('baseGame', ev.target.value || undefined)} placeholder="Zuma Deluxe" />
+          </div>
+          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <label>{t('admin.gameDistribution')}</label>
+            <select value={e.distribution ?? ''} onChange={(ev) => set('distribution', (ev.target.value || undefined) as Game['distribution'])}>
+              <option value="">—</option>
+              <option value="patch">{t('admin.gameDistPatch')}</option>
+              <option value="standalone">{t('admin.gameDistStandalone')}</option>
+            </select>
+          </div>
+        </div>
+        <div className="field">
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input type="checkbox" checked={!!e.requiresBaseGame} onChange={(ev) => set('requiresBaseGame', ev.target.checked || undefined)} />
+            {t('admin.gameRequiresBase')}
+          </label>
+        </div>
+        <div className="field"><label>{t('admin.gameCredits')}</label>
+          <input value={e.credits ?? ''} onChange={(ev) => set('credits', ev.target.value || undefined)} placeholder="Art and design by OrbSlingers" /></div>
+
         {locField('tagline', 'id')}{locField('tagline', 'en')}
         {locField('description', 'id')}{locField('description', 'en')}
 
@@ -225,7 +256,7 @@ export function GamesTab() {
             </div>
             <div style={{ flex: 1, minWidth: 160 }}>
               <strong>{g.title}{g.edition ? ` — ${g.edition}` : ''}</strong>
-              <div className="muted" style={{ fontSize: '.78rem' }}>{g.slug} · {g.status}{g.recommended ? ' · ⭐' : ''}</div>
+              <div className="muted" style={{ fontSize: '.78rem' }}>{g.slug} · {g.type ?? 'mod'} · {g.status}{g.recommended ? ' · ⭐' : ''}</div>
             </div>
             <button className="btn btn-sm" onClick={() => { setEditing({ ...g }); setIsNew(false); }}>{t('common.edit')}</button>
             <button className="btn btn-sm btn-danger" onClick={() => remove(g.slug)}>{t('common.delete')}</button>

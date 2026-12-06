@@ -129,6 +129,11 @@ export function MusicTab() {
           </div>
           <input value={tr.title} onChange={(e) => setPlaylist(playlist.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} style={{ flex: 1, minWidth: 120 }} aria-label={t('admin.musicTitle')} />
           <input value={tr.src} onChange={(e) => setPlaylist(playlist.map((x, j) => j === i ? { ...x, src: e.target.value } : x))} style={{ flex: 2, minWidth: 180 }} placeholder="/assets/music/song.mp3" aria-label={t('admin.musicSrc')} />
+          <label style={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: '.75rem', whiteSpace: 'nowrap' }} title={t('admin.musicOriginal')}>
+            <input type="checkbox" checked={!!tr.original}
+              onChange={(e) => setPlaylist(playlist.map((x, j) => j === i ? { ...x, original: e.target.checked } : x))} />
+            {t('admin.musicOriginal')}
+          </label>
           {validSrc(tr.src)
             ? <audio controls preload="none" src={tr.src} style={{ height: 32, width: 160 }} />
             : <span className="badge rejected">{t('admin.musicInvalidBadge')}</span>}

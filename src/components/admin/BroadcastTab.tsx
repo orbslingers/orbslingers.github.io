@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { collection, getDocs, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { formatDate } from '../../date';
 import { getFirebase } from '../../firebase';
 import { useT } from '../../i18n';
 import { useSettings, type SiteSettings } from '../../settings';
@@ -94,7 +95,7 @@ export function BroadcastTab() {
           <tbody>
             {history.map((h, i) => (
               <tr key={i}>
-                <td>{h.at ? new Date(typeof h.at === 'string' ? h.at : h.at.toDate?.() ?? 0).toLocaleString() : '—'}</td>
+                <td>{h.at ? formatDate(h.at, 'en') : '—'}</td>
                 <td>{h.title}</td>
                 <td>{h.recipients}</td>
                 <td>{h.via}</td>

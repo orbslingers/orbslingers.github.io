@@ -3,6 +3,7 @@ import {
   collection, getDocs, query, orderBy, limit, updateDoc, doc, deleteDoc, serverTimestamp,
 } from 'firebase/firestore';
 import { getFirebase } from '../../firebase';
+import { formatDate } from '../../date';
 import { useT } from '../../i18n';
 import { Loading } from '../ui';
 
@@ -48,7 +49,7 @@ export function MessagesTab() {
       {items.map((m) => (
         <div className="comment" key={m.id} onClick={() => markRead(m)} style={{ cursor: 'pointer', borderLeft: m.read ? undefined : '3px solid var(--accent)' }}>
           <div className="meta" style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span><strong>{m.name}</strong> · {m.email} · {m.createdAt?.toDate?.().toLocaleString()}</span>
+            <span><strong>{m.name}</strong> · {m.email} · {formatDate(m.createdAt, 'en')}</span>
             <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); remove(m.id); }} style={{ padding: '2px 8px', fontSize: '.75rem' }}>🗑</button>
           </div>
           <div style={{ whiteSpace: 'pre-wrap' }}>{m.message}</div>

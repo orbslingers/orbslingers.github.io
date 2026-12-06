@@ -19,8 +19,8 @@ self.ORBSLINGERS_CONFIG = {
   // Supabase Storage (mod files & screenshots). Public values only —
   // NEVER put the service_role key here.
   supabase: {
-    url: "PASTE_SUPABASE_PROJECT_URL",      // e.g. https://abcdefgh.supabase.co
-    anonKey: "PASTE_SUPABASE_ANON_KEY",     // Settings -> API -> anon public key
+    url: "https://gizjblzizuqpcjufcmff.supabase.co",
+    anonKey: "sb_publishable__sIYZiEln4byYm-G91MOZQ_XlmIP8Oa",
   },
   adminEmail: "kartunisasional@gmail.com",
 };

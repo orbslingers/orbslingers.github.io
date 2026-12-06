@@ -145,6 +145,8 @@
   "legal.privacyText": "Privacy Policy content — customize from the admin panel.",
   "legal.termsText": "Terms of Service content — customize from the admin panel.",
   "legal.lastUpdated": "Last updated",
+  "legal.language": "Language",
+  "legal.idIsAuthoritative": "This is a translation — the Indonesian version is the authoritative text.",
   "legal.copyrightReport": "Copyright Report",
   "admin.title": "Admin Panel",
   "admin.accessDenied": "Access denied. This area is for the site developer only.",

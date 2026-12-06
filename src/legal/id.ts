@@ -1,16 +1,12 @@
 // Default legal texts (Bahasa Indonesia) — fallback when Firestore settings
-// have no override. Markdown-lite: "## " headings, "- " bullets, "1." numbered,
-// "**bold**" inline, blank line = new paragraph. Rendered safely by LegalText.
+// have no override. Markdown-lite: "## "/"### " headings, "- " bullets,
+// "1." numbered, "**bold**" and "[text](/path)" links inline, blank line =
+// new paragraph. Rendered safely by LegalText (no raw HTML).
+// NOTE: no document title or "Bagian X" headers — the page supplies those.
 
 export const LEGAL_UPDATED = '2026-12-05';
 
-export const PRIVACY_ID = `# Kebijakan Privasi OrbSlingers™
-
-untuk https://orbslingers.github.io — Terakhir diperbarui: 05/12/2026
-
-## Bagian A: Kebijakan Privasi
-
-## 1. Siapa kami
+export const PRIVACY_ID = `## 1. Siapa kami
 
 OrbSlingers™ ("kami") dikelola oleh Rizky Dwi Ramadhan (OrbSlingers), pengembang independen di Indonesia, yang bertindak sebagai pengendali data pribadi. Kebijakan ini menjelaskan data apa yang kami kumpulkan melalui situs https://orbslingers.github.io ("Situs") dan aplikasi OrbSlingers Workshop Launcher ("Launcher"), untuk apa data itu dipakai, dan hak Anda atas data tersebut.
 
@@ -28,7 +24,7 @@ Kontak: kartunisasional@gmail.com
 
 ## 3. Untuk apa data dipakai dan dasar pemrosesannya
 
-Kami memakai data untuk menyediakan akun dan login, menjalankan workshop (unggah, moderasi, unduh), menampilkan rating dan komentar, mengirim notifikasi kepada pengguna yang Follow, menanggapi pesan, menjaga keamanan dan mencegah penyalahgunaan, menegakkan Syarat & Ketentuan, serta memenuhi kewajiban hukum.
+Kami memakai data untuk menyediakan akun dan login, menjalankan workshop (unggah, moderasi, unduh), menampilkan rating dan komentar, mengirim notifikasi kepada pengguna yang Follow, menanggapi pesan, menjaga keamanan dan mencegah penyalahgunaan, menegakkan [Syarat & Ketentuan](/terms), serta memenuhi kewajiban hukum.
 
 Dasarnya adalah persetujuan Anda (cookies non-esensial, notifikasi, dan Follow), pelaksanaan layanan yang Anda minta, kepentingan sah kami menjaga keamanan layanan, dan kewajiban hukum bila ada.
 
@@ -55,7 +51,7 @@ Kami tidak menjual data pribadi Anda. Informasi yang Anda publikasikan di Situs 
 
 ## 8. Berapa lama data disimpan
 
-Data akun dan aktivitas disimpan selama akun Anda aktif. Konten dapat dihapus atas permintaan Anda atau jika melanggar Syarat & Ketentuan. Pesan formulir kontak disimpan paling lama 12 bulan. Token notifikasi dihapus saat Anda menonaktifkan notifikasi atau Unfollow. Salinan cadangan teknis di penyedia layanan dapat bertahan sementara sebelum terhapus penuh.
+Data akun dan aktivitas disimpan selama akun Anda aktif. Konten dapat dihapus atas permintaan Anda atau jika melanggar [Syarat & Ketentuan](/terms). Pesan formulir kontak disimpan paling lama 12 bulan. Token notifikasi dihapus saat Anda menonaktifkan notifikasi atau Unfollow. Salinan cadangan teknis di penyedia layanan dapat bertahan sementara sebelum terhapus penuh.
 
 ## 9. Keamanan
 
@@ -77,15 +73,9 @@ Kami dapat memperbarui kebijakan ini. Tanggal "Terakhir diperbarui" di bagian at
 
 Pertanyaan tentang privasi: kartunisasional@gmail.com`;
 
-export const TERMS_ID = `# Syarat & Ketentuan OrbSlingers™
+export const TERMS_ID = `## 1. Penerimaan
 
-untuk https://orbslingers.github.io — Terakhir diperbarui: 05/12/2026
-
-## Bagian B: Syarat & Ketentuan
-
-## 1. Penerimaan
-
-Dengan membuka Situs, membuat akun, mengunggah atau mengunduh mod, atau memakai Launcher, Anda menyetujui Syarat & Ketentuan ini dan Kebijakan Privasi di atas. Jika Anda tidak setuju, mohon jangan memakai layanan.
+Dengan membuka Situs, membuat akun, mengunggah atau mengunduh mod, atau memakai Launcher, Anda menyetujui Syarat & Ketentuan ini dan [Kebijakan Privasi](/privacy). Jika Anda tidak setuju, mohon jangan memakai layanan.
 
 ## 2. Layanan kami
 
@@ -139,7 +129,7 @@ Kami akan menanggapi laporan yang lengkap dengan wajar, dapat menyembunyikan ata
 
 ## 9. Penghentian
 
-Kami dapat menangguhkan atau menghentikan akses Anda jika Anda melanggar syarat ini atau membahayakan layanan atau pengguna lain. Anda dapat berhenti memakai layanan kapan saja dan meminta penghapusan akun sesuai Kebijakan Privasi.
+Kami dapat menangguhkan atau menghentikan akses Anda jika Anda melanggar syarat ini atau membahayakan layanan atau pengguna lain. Anda dapat berhenti memakai layanan kapan saja dan meminta penghapusan akun sesuai [Kebijakan Privasi](/privacy).
 
 ## 10. Penafian jaminan
 

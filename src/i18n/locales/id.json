@@ -145,6 +145,8 @@
   "legal.privacyText": "Isi Kebijakan Privasi — sesuaikan dari panel admin.",
   "legal.termsText": "Isi Syarat & Ketentuan — sesuaikan dari panel admin.",
   "legal.lastUpdated": "Terakhir diperbarui",
+  "legal.language": "Bahasa",
+  "legal.idIsAuthoritative": "Ini terjemahan — versi Bahasa Indonesia adalah teks yang mengikat.",
   "legal.copyrightReport": "Laporan Hak Cipta",
   "admin.title": "Panel Admin",
   "admin.accessDenied": "Akses ditolak. Area ini khusus untuk developer situs.",

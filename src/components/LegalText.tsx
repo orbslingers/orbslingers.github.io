@@ -1,17 +1,29 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 // Renders legal markdown-lite safely: all output is React text nodes —
 // no dangerouslySetInnerHTML, so no XSS. Supported syntax:
-//   "# " / "## " headings, "- " bullets, "1." numbered, "**bold**", blank lines.
+//   "# " / "## " / "### " headings, "- " bullets, "1." numbered,
+//   "**bold**", "[text](/internal-path)" links, blank lines.
 
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
-  // Split on **bold** segments.
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((p, i) =>
-    p.startsWith('**') && p.endsWith('**')
-      ? <strong key={`${keyPrefix}-b${i}`}>{p.slice(2, -2)}</strong>
-      : <React.Fragment key={`${keyPrefix}-t${i}`}>{p}</React.Fragment>,
-  );
+  // Tokenize on **bold** and [label](/path) segments, preserving order.
+  const tokens = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]*\))/g);
+  return tokens.map((p, i) => {
+    const key = `${keyPrefix}-${i}`;
+    if (p.startsWith('**') && p.endsWith('**')) {
+      return <strong key={key}>{p.slice(2, -2)}</strong>;
+    }
+    const lm = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (lm) {
+      const [, label, href] = lm;
+      const style = { color: 'var(--accent-2, #4aa8ff)', textDecoration: 'underline' } as const;
+      return href.startsWith('/')
+        ? <Link key={key} to={href} style={style}>{label}</Link>
+        : <a key={key} href={href} target="_blank" rel="noopener noreferrer" style={style}>{label}</a>;
+    }
+    return <React.Fragment key={key}>{p}</React.Fragment>;
+  });
 }
 
 export function LegalText({ text }: { text: string }) {

@@ -157,7 +157,7 @@ export default function Home() {
         ) : featured.length === 0 ? (
           <div className="empty-compact"><span className="big">🎯</span><span className="ec-text">{t('home.noFeatured')}</span><Link to="/workshop" className="btn btn-sm btn-primary">{t('nav.workshop')}</Link></div>
         ) : (
-          <div className="grid grid-mods stagger">
+          <div className="mods-grid-3col stagger">
             {featured.map((m) => (
               <Link to={`/workshop/${m.id}`} className="card mod-card" key={m.id}>
                 <div className="mod-thumb">
@@ -214,7 +214,7 @@ export default function Home() {
 
       {/* Community CTA */}
       <section className="section container">
-        <div className="glass glow-emerald" style={{ textAlign: 'center', padding: '36px 22px' }}>
+        <div className="glass community-banner-card" style={{ textAlign: 'center', padding: '36px 22px' }}>
           <h2 style={{ marginTop: 0 }}>{t('home.communityTitle')}</h2>
           <p className="muted">{t('home.communityDesc')}</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>

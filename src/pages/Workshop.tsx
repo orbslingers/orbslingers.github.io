@@ -114,7 +114,7 @@ export default function Workshop() {
         <EmptyState emoji="🛠️" text={t('workshop.empty')} />
       ) : (
         <>
-          <div className="grid grid-mods stagger">
+          <div className="mods-grid-3col stagger">
             {shown.map((m) => (
               <div className="card mod-card" key={m.id} style={{ display: 'flex', flexDirection: 'column' }}>
                 <Link to={`/workshop/${m.id}`} className="mod-thumb" tabIndex={-1} aria-hidden="true">

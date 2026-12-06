@@ -910,3 +910,68 @@ body {
 
 /* Hero title letter-spacing per blueprint */
 h1.hero-title, .hero h1 { letter-spacing: -0.02em; }
+
+/* ===== Panduan penyempurnaan: hero vignette + Royal Amethyst ===== */
+
+/* Showcase card — purple frame + dark vignette from right for text contrast */
+.showcase-card {
+  position: relative;
+  border-color: rgba(168,85,247,.28) !important;
+  box-shadow: 0 20px 50px rgba(10,8,24,.65), 0 0 30px rgba(124,58,237,.14);
+}
+.showcase-card::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(270deg,
+    rgba(11,13,24,.96) 0%, rgba(11,13,24,.86) 36%,
+    rgba(11,13,24,.35) 62%, rgba(11,13,24,.05) 100%);
+}
+.showcase-card .showcase-info {
+  position: relative; z-index: 2;
+  text-shadow: 0 2px 10px rgba(0,0,0,.75);
+}
+.showcase-media { z-index: 0; }
+.showcase-media img {
+  object-position: center 25%;
+  transition: transform .45s cubic-bezier(.22,1,.36,1);
+}
+.showcase-card:hover .showcase-media img { transform: scale(1.04); }
+@media (max-width: 720px) {
+  .showcase-card::after {
+    background: linear-gradient(0deg,
+      rgba(11,13,24,.94) 0%, rgba(11,13,24,.55) 45%, transparent 75%);
+  }
+}
+
+/* Spotlight border — purple edge glow (Royal Amethyst) */
+.card::before, .glass::before {
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(168,85,247,.5), transparent 60%);
+}
+
+/* Mod card hover — purple edge (keep emerald CTA) */
+.mod-card:hover { border-color: rgba(168,85,247,.5) !important; }
+
+/* Featured Mods grid — 3 columns aligned with How-it-works */
+.mods-grid-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 960px) { .mods-grid-3col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .mods-grid-3col { grid-template-columns: 1fr; } }
+
+/* Music player — purple glass widget */
+.music-player {
+  background: rgba(18,16,36,.85) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(168,85,247,.32) !important;
+  box-shadow: 0 8px 28px rgba(10,8,26,.6), 0 0 16px rgba(124,58,237,.18);
+  border-radius: 999px;
+}
+
+/* Community banner — royal amethyst frame */
+.community-banner-card {
+  background: radial-gradient(circle at top center, rgba(124,58,237,.16) 0%, rgba(15,20,32,.85) 75%);
+  border: 1px solid rgba(168,85,247,.25);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}

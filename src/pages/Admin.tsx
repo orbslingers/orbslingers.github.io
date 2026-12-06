@@ -12,6 +12,10 @@ import { MusicTab } from '../components/admin/MusicTab';
 import { LegalTab } from '../components/admin/LegalTab';
 import { BroadcastTab } from '../components/admin/BroadcastTab';
 import { ReportsTab } from '../components/admin/ReportsTab';
+import { NewsTab } from '../components/admin/NewsTab';
+import { DashboardTab } from '../components/admin/DashboardTab';
+import { FeaturedModsPicker } from '../components/admin/FeaturedModsPicker';
+import { getSupabase, getSupabaseUid, publicObjectUrl } from '../supabase';
 
 async function checkAdmin(): Promise<boolean> {
   const fb = getFirebase();
@@ -27,32 +31,59 @@ async function checkAdmin(): Promise<boolean> {
   return u.email?.toLowerCase() === config.adminEmail.toLowerCase();
 }
 
-type Tab = 'settings' | 'content' | 'mods' | 'reports' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast';
+type Tab = 'dashboard' | 'settings' | 'content' | 'mods' | 'reports' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast';
 
 export default function Admin() {
   const { t } = useT();
   const s = useSettings();
   const [state, setState] = useState<'loading' | 'denied' | 'ok'>('loading');
-  const [tab, setTab] = useState<Tab>('settings');
+  const [tab, setTab] = useState<Tab>('dashboard');
+  const [dirty, setDirty] = useState(false);
   const [form, setForm] = useState<SiteSettings>(DEFAULT_SETTINGS);
   const [saved, setSaved] = useState(false);
+  const [imgBusy, setImgBusy] = useState(false);
 
   useEffect(() => {
     checkAdmin().then((ok) => setState(ok ? 'ok' : 'denied'));
   }, []);
 
-  useEffect(() => { setForm(s); }, [s]);
+  useEffect(() => { setForm(s); setDirty(false); }, [s]);
+
+  // Warn before leaving with unsaved changes.
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [dirty]);
 
   const save = async () => {
     const fb = getFirebase();
     if (!fb) return;
     await setDoc(doc(fb.db, 'settings', 'site'), form, { merge: true });
     setSaved(true);
+    setDirty(false);
     setTimeout(() => setSaved(false), 2500);
   };
 
-  const set = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) =>
+  const set = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) => {
+    setDirty(true);
     setForm((f) => ({ ...f, [k]: v }));
+  };
+
+  // Upload logo/banner image to Supabase screenshots bucket (public read).
+  const uploadImage = async (kind: 'logoUrl' | 'bannerUrl', file: File) => {
+    const sb = getSupabase();
+    const suid = await getSupabaseUid();
+    if (!sb || !suid) return;
+    if (!/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name) || file.size > 10 * 1024 * 1024) return;
+    setImgBusy(true);
+    try {
+      const path = `${suid}/branding-${Date.now()}-${file.name.replace(/[^\w.\-]+/g, '_')}`;
+      const up = await sb.storage.from('screenshots').upload(path, file);
+      if (!up.error) set(kind, publicObjectUrl('screenshots', path));
+    } finally { setImgBusy(false); }
+  };
 
   if (state === 'loading') return <Loading />;
   if (state === 'denied') {
@@ -60,6 +91,7 @@ export default function Admin() {
   }
 
   const tabs: { id: Tab; label: string }[] = [
+    { id: 'dashboard', label: t('admin.tabs.dashboard') },
     { id: 'settings', label: t('admin.tabs.settings') },
     { id: 'content', label: t('admin.tabs.content') },
     { id: 'mods', label: t('admin.tabs.mods') },
@@ -80,13 +112,51 @@ export default function Admin() {
         ))}
       </div>
 
+      {tab === 'dashboard' && <DashboardTab />}
+
       {tab === 'settings' && (
         <div className="admin-grid">
           <div className="form-card">
             <div className="field"><label>{t('admin.siteName')}</label><input value={form.siteName} onChange={(e) => set('siteName', e.target.value)} /></div>
-            <div className="field"><label>{t('admin.logo')}</label><input value={form.logoUrl} onChange={(e) => set('logoUrl', e.target.value)} placeholder="https://…" /></div>
-            <div className="field"><label>{t('admin.banner')}</label><input value={form.bannerUrl} onChange={(e) => set('bannerUrl', e.target.value)} placeholder="https://…" /></div>
-            <div className="field"><label>{t('admin.accentColor')}</label><input type="color" value={form.accentColor || '#f5c542'} onChange={(e) => set('accentColor', e.target.value)} style={{ height: 42, padding: 4 }} /></div>
+            <div className="field"><label>{t('admin.logo')}</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input value={form.logoUrl} onChange={(e) => set('logoUrl', e.target.value)} placeholder="https://…" style={{ flex: 1 }} />
+                <label className="btn btn-sm" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  {imgBusy ? '…' : t('admin.uploadImage')}
+                  <input type="file" accept="image/*" style={{ display: 'none' }} disabled={imgBusy}
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage('logoUrl', f); e.target.value = ''; }} />
+                </label>
+              </div>
+            </div>
+            <div className="field"><label>{t('admin.banner')}</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input value={form.bannerUrl} onChange={(e) => set('bannerUrl', e.target.value)} placeholder="https://…" style={{ flex: 1 }} />
+                <label className="btn btn-sm" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  {imgBusy ? '…' : t('admin.uploadImage')}
+                  <input type="file" accept="image/*" style={{ display: 'none' }} disabled={imgBusy}
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage('bannerUrl', f); e.target.value = ''; }} />
+                </label>
+              </div>
+            </div>
+            <div className="field"><label>{t('admin.accentColor')}</label>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input type="color" value={form.accentColor || '#35d07f'} onChange={(e) => set('accentColor', e.target.value)} style={{ height: 42, padding: 4, width: 70 }} />
+                <input value={form.accentColor} onChange={(e) => set('accentColor', e.target.value)} placeholder="#35d07f" style={{ flex: 1 }} />
+              </div>
+              {(() => {
+                // WCAG contrast check vs dark background (#0b1020-ish).
+                const hex = form.accentColor.replace('#', '');
+                if (!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
+                const lum = [0, 2, 4].map((i) => {
+                  const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+                  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                });
+                const L = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2];
+                const bg = 0.017; // ~#0b1020 relative luminance approx
+                const ratio = (Math.max(L, bg) + 0.05) / (Math.min(L, bg) + 0.05);
+                return ratio < 3 ? <small className="field-error">{t('admin.accentLowContrast')}</small> : null;
+              })()}
+            </div>
             <div className="field"><label>{t('admin.homeText')}</label><textarea value={form.homeText} onChange={(e) => set('homeText', e.target.value)} /></div>
             <div className="field"><label>{t('admin.announcement')}</label><input value={form.announcement} onChange={(e) => set('announcement', e.target.value)} /></div>
             <div className="field">
@@ -98,8 +168,6 @@ export default function Admin() {
             <div className="field"><label>{t('admin.contactEmail')}</label><input type="email" value={form.contactEmail} onChange={(e) => set('contactEmail', e.target.value)} /></div>
             <div className="field"><label>{t('admin.youtubeUrl')}</label><input value={form.youtubeUrl} onChange={(e) => set('youtubeUrl', e.target.value)} /></div>
             <div className="field"><label>{t('admin.discordUrl')}</label><input value={form.discordUrl} onChange={(e) => set('discordUrl', e.target.value)} /></div>
-            <button className="btn btn-primary" onClick={save}>{t('admin.saveSettings')}</button>
-            {saved && <span style={{ marginLeft: 10, color: 'var(--accent-2)' }}>✓ {t('admin.settingsSaved')}</span>}
           </div>
 
           <div className="form-card">
@@ -110,7 +178,7 @@ export default function Admin() {
               onChange={(e) => set('games', e.target.value.split('\n').map((x) => x.trim()).filter(Boolean))}
             />
             <h3>{t('admin.featuredMods')}</h3>
-            <input value={form.featuredMods.join(',')} onChange={(e) => set('featuredMods', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} />
+            <FeaturedModsPicker value={form.featuredMods} onChange={(ids) => set('featuredMods', ids)} />
             <h3>{t('admin.activeLanguages')}</h3>
             <input value={form.activeLanguages.join(',')} onChange={(e) => set('activeLanguages', e.target.value.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean))} />
             <h3>{t('admin.gameInfo')}</h3>
@@ -132,7 +200,9 @@ export default function Admin() {
               <label>{t('admin.waveColors')}</label>
               <input value={(form.waveColors ?? []).join(',')} onChange={(e) => set('waveColors', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} placeholder="#35d07f,#4aa8ff,#f5c542" />
             </div>
-            <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={save}>{t('admin.saveSettings')}</button>
+            <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={save} disabled={!dirty}>{t('admin.saveSettings')}</button>
+            {saved && <span style={{ marginLeft: 10, color: 'var(--accent-2)' }}>✓ {t('admin.settingsSaved')}</span>}
+            {dirty && !saved && <span className="muted" style={{ marginLeft: 10, fontSize: '.85rem' }}>{t('admin.unsavedChanges')}</span>}
           </div>
         </div>
       )}
@@ -144,9 +214,7 @@ export default function Admin() {
       {tab === 'music' && <MusicTab />}
       {tab === 'legal' && <LegalTab />}
       {tab === 'broadcast' && <BroadcastTab />}
-      {tab === 'content' && (
-        <div className="empty-state"><div className="big">🚧</div>{t('common.notYet')}</div>
-      )}
+      {tab === 'content' && <NewsTab />}
     </div>
   );
 }

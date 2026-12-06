@@ -38,6 +38,7 @@ export function LegalText({ text }: { text: string }) {
     const line = raw.trim();
     const key = `l${idx}`;
     if (!line) { flush(key); return; }
+    if (line.startsWith('### ')) { flush(key); out.push(<h4 key={key} style={{ marginTop: '1.1rem' }}>{renderInline(line.slice(4), key)}</h4>); return; }
     if (line.startsWith('## ')) { flush(key); out.push(<h3 key={key} style={{ marginTop: '1.4rem' }}>{renderInline(line.slice(3), key)}</h3>); return; }
     if (line.startsWith('# ')) { flush(key); out.push(<h2 key={key} style={{ marginTop: '1.2rem' }}>{renderInline(line.slice(2), key)}</h2>); return; }
     if (line.startsWith('- ')) { flushPara(key + 'p'); list.push(line.slice(2)); return; }

@@ -4,7 +4,7 @@ import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { EmptyState, Loading } from '../components/ui';
 
-interface NewsItem { id: string; title: string; body?: string; date?: { toDate?: () => Date } | string; }
+interface NewsItem { id: string; title: string; body?: string; coverUrl?: string; date?: { toDate?: () => Date } | string; status?: string; }
 
 export default function News() {
   const { t } = useT();
@@ -14,7 +14,10 @@ export default function News() {
     const fb = getFirebase();
     if (!fb) { setItems([]); return; }
     getDocs(query(collection(fb.db, 'news'), orderBy('date', 'desc')))
-      .then((snap) => setItems(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<NewsItem, 'id'>) }))))
+      .then((snap) => setItems(snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as Omit<NewsItem, 'id'>) }))
+        // Drafts are admin-only; missing status = legacy published item.
+        .filter((n) => n.status !== 'draft')))
       .catch(() => setItems([]));
   }, []);
 
@@ -25,6 +28,7 @@ export default function News() {
         <div className="grid">
           {items.map((n) => (
             <article className="card" key={n.id}>
+              {n.coverUrl && <img src={n.coverUrl} alt="" loading="lazy" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />}
               <div className="card-body">
                 <h3 className="card-title">{n.title}</h3>
                 {n.date && (

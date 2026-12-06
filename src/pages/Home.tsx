@@ -42,7 +42,7 @@ export default function Home() {
       }
       try {
         const n = await getDocs(query(collection(fb.db, 'news'), orderBy('date', 'desc'), limit(4)));
-        setNews(n.docs.map((d) => ({ id: d.id, ...(d.data() as { title: string; date?: string }) })));
+        setNews(n.docs.map((d) => ({ id: d.id, ...(d.data() as { title: string; date?: string; status?: string }) })).filter((x) => (x as { status?: string }).status !== 'draft'));
       } catch { setNews([]); }
     };
     load();

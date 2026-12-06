@@ -4,6 +4,7 @@ import { getFirebase } from '../../firebase';
 import { useT, LANGUAGES } from '../../i18n';
 import { Loading } from '../ui';
 import { PRIVACY_ID, TERMS_ID, LEGAL_UPDATED } from '../../legal/id';
+import { LegalText } from '../LegalText';
 
 type Kind = 'privacy' | 'terms';
 
@@ -29,6 +30,7 @@ export function LegalTab() {
   const [kind, setKind] = useState<Kind>('privacy');
   const [lang, setLang] = useState('id');
   const [saved, setSaved] = useState(false);
+  const [preview, setPreview] = useState(false);
 
   const load = useCallback(async () => {
     const fb = getFirebase();
@@ -57,9 +59,10 @@ export function LegalTab() {
     if (!fb || !form) return;
     // Persist only the new structured fields + cookie text; legacy fields kept
     // untouched so old site versions still work during transition.
+    // Auto-stamp "last updated" on every save.
     await setDoc(doc(fb.db, 'settings', 'site'), {
       cookieText: form.cookieText,
-      legal: form.legal,
+      legal: { ...form.legal, updated: new Date().toISOString().slice(0, 10) },
     }, { merge: true });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -95,7 +98,10 @@ export function LegalTab() {
           <div className="field" style={{ margin: 0 }}>
             <label>{t('admin.legalLang')}</label>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
-              {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.native}</option>)}
+              {LANGUAGES.map((l) => {
+                const filled = Boolean(form.legal[kind][l.code]?.trim());
+                return <option key={l.code} value={l.code}>{l.native}{filled ? ` · ${t('admin.legalFilled')}` : ''}</option>;
+              })}
             </select>
           </div>
           <div className="field" style={{ margin: 0 }}>
@@ -103,8 +109,11 @@ export function LegalTab() {
             <input type="date" value={form.legal.updated} onChange={(e) => setForm({ ...form, legal: { ...form.legal, updated: e.target.value } })} />
           </div>
           <button className="btn btn-sm" onClick={loadDefault} style={{ alignSelf: 'flex-end' }}>{t('admin.legalLoadDefault')}</button>
+          <button className="btn btn-sm" onClick={() => setPreview((v) => !v)} style={{ alignSelf: 'flex-end' }} aria-pressed={preview}>
+            {t('admin.legalPreview')}
+          </button>
         </div>
-        <small className="muted" style={{ display: 'block', marginBottom: 6 }}>{t('admin.legalFormatHint')}</small>
+        <small className="muted" style={{ display: 'block', marginBottom: 6 }}>{t('admin.legalFormatHint')} {t('admin.legalAutoDate')}</small>
         <textarea
           rows={22}
           style={{ width: '100%', fontFamily: 'monospace', fontSize: '.85rem' }}
@@ -112,6 +121,12 @@ export function LegalTab() {
           onChange={(e) => setText(e.target.value)}
           placeholder={t('admin.legalPasteHint')}
         />
+        {preview && text.trim() && (
+          <div className="form-card" style={{ marginTop: 12 }}>
+            <h4 style={{ marginTop: 0 }}>{t('admin.legalPreview')}</h4>
+            <LegalText text={text} />
+          </div>
+        )}
         <small className="muted">{t('admin.legalFallbackHint')}</small>
       </div>
 

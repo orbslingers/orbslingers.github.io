@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  collection, collectionGroup, getDocs, query, doc, updateDoc, serverTimestamp,
+  collection, getDocs, doc, updateDoc, serverTimestamp,
 } from 'firebase/firestore';
 import { getFirebase } from '../../firebase';
 import { useT } from '../../i18n';
@@ -23,7 +23,7 @@ export function UsersTab() {
       const [usersSnap, followsSnap, modsSnap] = await Promise.all([
         getDocs(collection(fb.db, 'users')),
         getDocs(collection(fb.db, 'follows')),
-        getDocs(collectionGroup(fb.db, 'mods')),
+        getDocs(collection(fb.db, 'mods')),
       ]);
       const followerCount = new Map<string, number>();
       followsSnap.docs.forEach((d) => followerCount.set(d.id, (followerCount.get(d.id) ?? 0) + 1));

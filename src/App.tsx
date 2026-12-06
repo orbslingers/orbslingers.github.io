@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { Header, Footer } from './components/Layout';
 import { SettingsProvider, useSettings } from './settings';
 import { AuthProvider } from './auth';
@@ -8,6 +8,7 @@ import { WaveBackground } from './components/WaveBackground';
 import { FollowPrompt } from './components/FollowPrompt';
 import { MusicPlayer } from './components/MusicPlayer';
 import { useT } from './i18n';
+import { useAuth } from './auth';
 
 // Pages are code-split so the Firebase/Supabase SDKs stay out of the
 // initial bundle — they load on demand when a page needs them.
@@ -31,7 +32,10 @@ import { Loading } from './components/ui';
 function MaintenanceGate({ children }: { children: React.ReactNode }) {
   const s = useSettings();
   const { t } = useT();
-  if (s.maintenance) {
+  const { isAdmin, loading: authLoading } = useAuth();
+  const loc = useLocation();
+  // Admins keep access to /admin during maintenance; everyone else is gated.
+  if (s.maintenance && !(isAdmin && loc.pathname.startsWith('/admin'))) {
     return (
       <div className="hero">
         <h1>{t('maintenance.title')}</h1>

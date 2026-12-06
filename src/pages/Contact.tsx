@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
@@ -13,21 +13,35 @@ export default function Contact() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Honeypot: hidden field real users never fill; bots do.
+  const [website, setWebsite] = useState('');
+
+  useEffect(() => {
+    sessionStorage.setItem('contactLoadedAt', String(Date.now()));
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const fb = getFirebase();
-    if (!fb) { setSent(true); return; } // graceful fallback
+    if (!fb) { setError(t('common.error')); return; }
+    // Anti-spam: honeypot filled or too soon after page load -> silently "succeed".
+    const loadedAt = Number(sessionStorage.getItem('contactLoadedAt') ?? 0);
+    if (website || (loadedAt && Date.now() - loadedAt < 3000)) { setSent(true); return; }
+    // Throttle: one message per 60s per browser.
+    const last = Number(localStorage.getItem('contactLastSent') ?? 0);
+    if (Date.now() - last < 60_000) { setError(t('contact.tooSoon')); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setError(t('contact.badEmail')); return; }
     setBusy(true);
     setError('');
     try {
       await addDoc(collection(fb.db, 'messages'), {
-        name: name.trim(),
-        email: email.trim(),
-        message: message.trim(),
+        name: name.trim().slice(0, 80),
+        email: email.trim().slice(0, 200),
+        message: message.trim().slice(0, 3000),
         read: false,
         createdAt: serverTimestamp(),
       });
+      localStorage.setItem('contactLastSent', String(Date.now()));
       setSent(true);
     } catch {
       setError(t('common.error'));
@@ -61,6 +75,10 @@ export default function Contact() {
           <div className="field">
             <label htmlFor="c-msg">{t('contact.formMessage')}</label>
             <textarea id="c-msg" value={message} onChange={(e) => setMessage(e.target.value)} required maxLength={3000} />
+          </div>
+          <div className="field" aria-hidden="true" style={{ position: 'absolute', left: -9999, top: -9999, height: 0, overflow: 'hidden' }}>
+            <label htmlFor="c-website">Website</label>
+            <input id="c-website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
           </div>
           <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? t('common.loading') : t('contact.formSend')}</button>
         </form>

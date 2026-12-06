@@ -51,7 +51,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 email: u.email ?? '',
                 photoURL: u.photoURL ?? '',
                 fcmTokens: [],
-                blocked: false,
                 followPromptDismissed: false,
                 createdAt: fsMod.serverTimestamp(),
                 updatedAt: fsMod.serverTimestamp(),

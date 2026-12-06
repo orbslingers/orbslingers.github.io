@@ -58,3 +58,11 @@ for (const g of games) {
   writeFileSync(join(dir, 'index.html'), html);
   console.log(`prerendered /games/${g.slug}`);
 }
+
+// Append per-slug game URLs to the sitemap (public/sitemap.xml is the base).
+const base = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
+const extra = games
+  .map((g) => `  <url><loc>${SITE}/games/${g.slug}</loc><changefreq>weekly</changefreq></url>`)
+  .join('\n');
+writeFileSync(join(root, 'dist/sitemap.xml'), base.replace('</urlset>', `${extra}\n</urlset>`));
+console.log('sitemap.xml updated with game URLs');

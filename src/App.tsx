@@ -65,8 +65,14 @@ function PageTransition({ children }: { children: React.ReactNode }) {
         if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
       }
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    root.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const observeAll = () =>
+      root.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
+    observeAll();
+    // Async content (games/mods fetched after mount) adds .reveal nodes later —
+    // without this they'd stay invisible at opacity:0 forever.
+    const mo = new MutationObserver(observeAll);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
   }, [loc.pathname]);
   // Cursor spotlight: feed --mx/--my (%) to hovered cards for border glow.
   useEffect(() => {

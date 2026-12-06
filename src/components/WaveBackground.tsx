@@ -17,6 +17,11 @@ export function WaveBackground() {
     if (!ctx) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Weak devices: skip animation entirely on low-memory/touch-only devices.
+    const weakDevice = (navigator.hardwareConcurrency ?? 8) <= 2
+      || (navigator as { deviceMemory?: number }).deviceMemory !== undefined
+        && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
+    const animate = !reduced && !weakDevice;
     const speed = Math.max(0.1, Math.min(3, s.waveSpeed ?? 1));
     const colors = (s.waveColors?.length ? s.waveColors : ['#35d07f', '#4aa8ff', '#f5c542']).slice(0, 3);
 
@@ -90,16 +95,26 @@ export function WaveBackground() {
         ctx.fill();
       }
 
-      if (!reduced) {
+      if (animate && !document.hidden) {
         t += 0.016;
         raf = requestAnimationFrame(draw);
+      } else {
+        raf = 0;
       }
     };
+
+    // Pause when tab hidden / resume on visible (visibilitychange).
+    const onVis = () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+      else if (!raf) { raf = requestAnimationFrame(draw); }
+    };
+    document.addEventListener('visibilitychange', onVis);
 
     draw();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVis);
     };
   }, [s.waveEnabled, s.waveSpeed, s.waveColors]);
 
@@ -108,7 +123,7 @@ export function WaveBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      style={{ position: 'fixed', inset: 0, zIndex: -1, pointerEvents: 'none' }}
+      style={{ position: 'fixed', inset: 0, zIndex: -1, pointerEvents: 'none', opacity: .55 }}
     />
   );
 }

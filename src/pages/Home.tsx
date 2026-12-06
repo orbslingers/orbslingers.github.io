@@ -6,8 +6,7 @@ import { useT } from '../i18n';
 import { useSettings } from '../settings';
 import { useGames } from '../games';
 import { GameCarousel } from '../components/games/GameCarousel';
-import { GameCard, GameArt } from '../components/games/GameBits';
-import { loc } from '../data/games';
+import { GameCard, GameShowcase } from '../components/games/GameBits';
 
 interface Mod {
   id: string; title: string; game: string; version: string;
@@ -106,24 +105,7 @@ export default function Home() {
           <p className="muted">{t('games.empty')}</p>
         ) : (
           <>
-            <Link to={`/games/${recommended[0].slug}`} className="card showcase-card reveal">
-              <div className="showcase-media">
-                {recommended[0].banner || recommended[0].cover
-                  ? <img src={recommended[0].banner || recommended[0].cover} alt={recommended[0].title} loading="lazy" />
-                  : <GameArt slug={recommended[0].slug} kind="banner" />}
-              </div>
-              <div className="showcase-info">
-                <span className="badge badge-gold">{t('home.spotlightBadge')}</span>
-                <h3>{recommended[0].title}{recommended[0].edition ? ` — ${recommended[0].edition}` : ''}</h3>
-                <p className="muted">{loc(recommended[0].tagline, lang)}</p>
-                <div className="store-btns">
-                  {recommended[0].links?.slice(0, 2).map((l, i) => (
-                    <a key={i} className={i === 0 ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
-                      href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                  ))}
-                </div>
-              </div>
-            </Link>
+            <div className="reveal"><GameShowcase game={recommended[0]} /></div>
             {recommended.length > 1 && (
               <div className="grid reveal-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', marginTop: 14 }}>
                 {recommended.slice(1, 4).map((g, i) => <div key={g.slug} className="reveal" style={{ transitionDelay: `${i * 90}ms` }}><GameCard game={g} /></div>)}

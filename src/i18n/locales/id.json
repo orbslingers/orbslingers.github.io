@@ -470,5 +470,10 @@
   "home.creatorSlotTitle": "Punya mod Zuma atau Luxor?",
   "home.creatorSlotDesc": "Kirim karyamu ke Workshop dan bagikan ke komunitas.",
   "home.uploadMod": "+ Unggah Mod",
-  "home.spotlightBadge": "Pilihan OrbSlingers"
+  "home.spotlightBadge": "Pilihan OrbSlingers",
+  "profile.statUploaded": "Diunggah",
+  "profile.statFavorites": "Favorit",
+  "profile.uploadFirst": "+ Unggah Mod Pertama",
+  "news.releaseTitle": "Rilis Terbaru",
+  "news.releaseDesc": "Catatan rilis dan pengumuman akan tampil di sini. Gabung Discord kami untuk update instan!"
 }

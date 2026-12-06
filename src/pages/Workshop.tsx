@@ -85,12 +85,22 @@ export default function Workshop() {
         <Link to="/upload" className="btn btn-primary">⬆ {t('workshop.uploadCta')}</Link>
       </div>
 
-      {/* Chip filters */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }} role="group" aria-label={t('workshop.filterGame')}>
-        <button className={`chip${game === '' ? ' active' : ''}`} onClick={() => setGame('')}>{t('common.all')}</button>
-        {s.games.map((g) => (
-          <button key={g} className={`chip${game === g ? ' active' : ''}`} onClick={() => setGame(game === g ? '' : g)}>{g}</button>
-        ))}
+      {/* Compact filter bar — game chips + sort + count in one row */}
+      <div className="workshop-filter-bar" role="group" aria-label={t('workshop.filterGame')}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button className={`chip${game === '' ? ' active' : ''}`} onClick={() => setGame('')}>{t('common.all')}</button>
+          {s.games.map((g) => (
+            <button key={g} className={`chip${game === g ? ' active' : ''}`} onClick={() => setGame(game === g ? '' : g)}>{g}</button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+            <option value="newest">{t('workshop.sortNewest')}</option>
+            <option value="popular">{t('workshop.sortPopular')}</option>
+            <option value="rating">{t('workshop.sortRating')}</option>
+          </select>
+          <span className="muted" style={{ fontSize: '.82rem' }}>{filtered.length} {t('workshop.results')}</span>
+        </div>
       </div>
       {allTags.length > 0 && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }} role="group" aria-label={t('workshop.filterTag')}>
@@ -99,14 +109,6 @@ export default function Workshop() {
           ))}
         </div>
       )}
-      <div className="toolbar" style={{ marginBottom: 18 }}>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" style={{ marginLeft: 'auto' }}>
-          <option value="newest">{t('workshop.sortNewest')}</option>
-          <option value="popular">{t('workshop.sortPopular')}</option>
-          <option value="rating">{t('workshop.sortRating')}</option>
-        </select>
-        <span className="muted" style={{ fontSize: '.82rem' }}>{filtered.length} {t('workshop.results')}</span>
-      </div>
 
       {mods === null ? <Loading /> : loadError ? (
         <EmptyState emoji="📡" text={t('workshop.loadError')} />

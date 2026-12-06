@@ -470,5 +470,10 @@
   "home.creatorSlotTitle": "Have a Zuma or Luxor mod?",
   "home.creatorSlotDesc": "Submit your creation to the Workshop and share it with the community.",
   "home.uploadMod": "+ Upload Mod",
-  "home.spotlightBadge": "OrbSlingers Pick"
+  "home.spotlightBadge": "OrbSlingers Pick",
+  "profile.statUploaded": "Uploaded",
+  "profile.statFavorites": "Favorites",
+  "profile.uploadFirst": "+ Upload Your First Mod",
+  "news.releaseTitle": "Latest Release",
+  "news.releaseDesc": "Release notes and announcements will appear here. Join our Discord for instant updates!"
 }

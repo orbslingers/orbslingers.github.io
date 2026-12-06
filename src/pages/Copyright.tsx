@@ -23,7 +23,7 @@ export default function Copyright() {
   });
 
   return (
-    <div className="container section" style={{ maxWidth: 720 }}>
+    <div className="container section form-centered-wrapper">
       <h1>{t('copyright.title')}</h1>
       <p className="muted" style={{ maxWidth: 640 }}>{t('copyright.intro')}</p>
 

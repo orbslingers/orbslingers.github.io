@@ -169,8 +169,8 @@ export function Header() {
   return (
     <header className="header">
       <div className="header-inner">
-        <Link to="/" className="logo" aria-label="OrbSlingers">
-          <span className="orb" aria-hidden="true" />
+        <Link to="/" className="logo navbar-brand" aria-label="OrbSlingers">
+          <img src="/assets/logo-orbslingers.svg" alt="" className="navbar-brand-logo" width="30" height="30" />
           OrbSlingers<span className="tm">™</span>
         </Link>
         <nav className="nav" aria-label="Main">

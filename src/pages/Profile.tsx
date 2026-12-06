@@ -54,12 +54,25 @@ export default function Profile() {
         <div style={{ flex: 1 }}>
           <h1 style={{ margin: 0 }}>{user.displayName ?? 'User'}</h1>
           <p className="muted" style={{ margin: '4px 0' }}>{user.email}</p>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+            <span className="stat-pill"><strong>{mods?.length ?? '—'}</strong> {t('profile.statUploaded')}</span>
+            <span className="stat-pill"><strong>{favs?.length ?? '—'}</strong> {t('profile.statFavorites')}</span>
+            {user.metadata.creationTime && (
+              <span className="stat-pill">🗓 {new Date(user.metadata.creationTime).getFullYear()}</span>
+            )}
+          </div>
         </div>
         <button className="btn btn-sm" onClick={logout}>{t('nav.logout')}</button>
       </div>
 
       <h2 style={{ marginTop: 30 }}>{t('profile.myMods')}</h2>
-      {mods === null ? <Loading /> : mods.length === 0 ? <EmptyState text={t('profile.noMods')} /> : (
+      {mods === null ? <Loading /> : mods.length === 0 ? (
+        <div className="empty-compact">
+          <span className="big">🔧</span>
+          <span className="ec-text">{t('profile.noMods')}</span>
+          <Link to="/upload" className="btn btn-sm btn-primary">{t('profile.uploadFirst')}</Link>
+        </div>
+      ) : (
         <div className="grid grid-mods">
           {mods.map((m) => (
             <Link to={`/workshop/${m.id}`} className="card" key={m.id}>

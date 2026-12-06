@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useGames } from '../games';
-import { GameCard } from '../components/games/GameBits';
+import { GameCard, GameShowcase } from '../components/games/GameBits';
 import { useT } from '../i18n';
 import { Loading, EmptyState } from '../components/ui';
 
@@ -44,9 +44,14 @@ export default function Games() {
       ) : filtered.length === 0 ? (
         <EmptyState emoji="🎮" text={t('games.empty')} />
       ) : (
-        <div className="grid grid-mods stagger">
-          {filtered.map((g) => <GameCard key={g.slug} game={g} />)}
-        </div>
+        <>
+          <div className="reveal"><GameShowcase game={filtered[0]} /></div>
+          {filtered.length > 1 && (
+            <div className="grid grid-mods stagger" style={{ marginTop: 14 }}>
+              {filtered.slice(1).map((g) => <GameCard key={g.slug} game={g} />)}
+            </div>
+          )}
+        </>
       )}
 
       <p className="muted" style={{ fontSize: '.8rem', marginTop: 28 }}>{t('games.disclaimer')}</p>

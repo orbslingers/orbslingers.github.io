@@ -133,3 +133,36 @@ export function EmbedGate({ url, label }: { url: string; label: string }) {
     </div>
   );
 }
+
+/** Wide showcase card (55/45) — used for OrbSlingers Pick on Home and first game on /games. */
+export function GameShowcase({ game }: { game: Game }) {
+  const { t, lang } = useT();
+  const media = game.banner || game.cover;
+  return (
+    <Link to={`/games/${game.slug}`} className="card showcase-card">
+      <div className="showcase-media">
+        {media
+          ? <img src={media} alt={game.title} loading="lazy" />
+          : <GameArt slug={game.slug} kind="banner" />}
+      </div>
+      <div className="showcase-info">
+        {game.recommended && <span className="badge badge-gold">{t('home.spotlightBadge')}</span>}
+        <StatusBadge status={game.status} />
+        <h3>{game.title}{game.edition ? ` — ${game.edition}` : ''}</h3>
+        <p className="muted">{loc(game.tagline, lang)}</p>
+        {game.features?.length ? (
+          <ul className="feat-list" style={{ margin: 0, fontSize: '.85rem' }}>
+            {game.features.slice(0, 3).map((f, i) => <li key={i}>{f}</li>)}
+          </ul>
+        ) : null}
+        <div className="store-btns">
+          {game.links?.slice(0, 2).map((l, i) => (
+            <a key={i} className={i === 0 ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
+              href={l.url} target="_blank" rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}>{l.label}</a>
+          ))}
+        </div>
+      </div>
+    </Link>
+  );
+}

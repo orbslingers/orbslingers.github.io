@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
-import { EmptyState, Loading } from '../components/ui';
+import { Loading } from '../components/ui';
 
 interface NewsItem { id: string; title: string; body?: string; coverUrl?: string; date?: { toDate?: () => Date } | string; status?: string; }
 
@@ -24,7 +24,14 @@ export default function News() {
   return (
     <div className="container section" style={{ maxWidth: 760 }}>
       <h1>{t('news.title')}</h1>
-      {items === null ? <Loading /> : items.length === 0 ? <EmptyState emoji="📰" text={t('news.empty')} /> : (
+      {items === null ? <Loading /> : items.length === 0 ? (
+        <div className="card community-banner-card" style={{ padding: '30px 24px', textAlign: 'center' }}>
+          <div style={{ fontSize: '2.4rem' }}>🚀</div>
+          <h2 style={{ margin: '8px 0 6px' }}>{t('news.releaseTitle')}</h2>
+          <p className="muted" style={{ maxWidth: 520, margin: '0 auto 16px' }}>{t('news.releaseDesc')}</p>
+          <a className="btn btn-primary" href="https://discord.com/invite/je556JzkSc" target="_blank" rel="noopener noreferrer">💬 Discord</a>
+        </div>
+      ) : (
         <div className="grid">
           {items.map((n) => (
             <article className="card" key={n.id}>

@@ -231,6 +231,65 @@ just mood.
   plain cuts inside the tour (keep it human)
 - Export 1080p30 H.264, 12–20 Mbps
 
+## BEAT SYNC & AUDIO-VISUAL SYNC (inti kualitas edit)
+
+Video keren = gambar dan musik **satu napas**. Aturan main:
+
+### 1. Petakan BPM dulu
+
+- Buka trek ZCHF di DAW/editor → cari BPM (atau tap manual 8 ketukan)
+- Hitung interval ketukan: `60 / BPM` detik per beat; bar = 4 beat
+- **Semua cut utama WAJIB jatuh di downbeat** (ketukan 1 tiap bar)
+- Cut minor boleh di beat 3 (off-beat) untuk variasi — jangan acak
+
+### 2. Peta beat → shot (contoh @ 128 BPM)
+
+| Music time | Beat | Shot event |
+|---|---|---|
+| 0:00 | — | Silence → drone masuk (no beat yet) |
+| 0:08 | bar 17 | Orb impact hit → **cut ke logo** |
+| 0:12 | bar 25 | **Downbeat** — trek B masuk + tour dimulai |
+| 0:31 | bar 50 | Whip-pan Home→Workshop di snare |
+| 0:38 | bar 60 | Star-rating click di beat |
+| 0:55 | bar 80 | **Downbeat** — trek C masuk, `7 languages` |
+| 1:15 | bar 120 | **DOWNBEAT + DROP** — `v1.0.0` slam |
+| 1:22 | bar 133 | Logo reveal di bar baru |
+| 1:30 | — | Music tail, fade |
+
+> Sesuaikan nomor bar dengan BPM asli trek Anda. Prinsipnya: **satu
+> downbeat = satu momen besar**, sisanya cut di beat.
+
+### 3. Aturan cut on beat
+
+- **Setiap transisi antar shot tour = tepat di ketukan**, bukan antar ketukan
+- Kalau footage tidak pas beat → trim/slow-down footage 2–5%, jangan geser musik
+- Teks overlay muncul **sedikit setelah** downbeat (80–120ms) — terasa "menitapi" musik, bukan robotik
+- Scroll/click di footage: usahakan klik jatuh dekat beat (manusiawi tapi tetap sinkron)
+
+### 4. SFX layering (ini yang bikin "keren")
+
+Layer per momen — jangan cuma musik:
+
+| Momen | Layer SFX |
+|---|---|
+| Orb bounce (hook) | Deep sub thump + faint glass chime |
+| Logo reveal | Shimmer sweep + low whoosh |
+| Setiap text overlay | Tick/filter — pelan, -20dB |
+| Hover card border | Soft "power-up" blip (opsional, tipis) |
+| Install click | UI click asli + whoosh kecil |
+| `v1.0.0` slam | Impact boom + vinyl noise hit + reverb |
+| Endcard | Music reverb tail + final shimmer |
+
+Sumber SFX gratis: Pixabay, Mixkit, CapCut library. Keep SFX **kecil** —
+music tetap raja.
+
+### 5. Sync check sebelum export
+
+- [ ] Mute video → dengarkan musik saja: apakah ada "puncak" di 1:15?
+- [ ] Mute musik → tonton video: apakah ritme visual terasa?
+- [ ] Zoom ke timeline: semua cut besar tepat di garis downbeat?
+- [ ] `v1.0.0` frame = sample-accurate di drop?
+
 ## DETAIL PER BABAK (color grade + transisi + timing)
 
 | Babak | Color grade | Transisi masuk | Transisi keluar |

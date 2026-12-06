@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { config } from './config';
 
-export interface MusicTrack { title: string; src: string; }
+export interface MusicTrack { title: string; src: string; original?: boolean; }
 export interface SiteSettings {
   siteName: string;
   logoUrl: string;
@@ -9,6 +9,12 @@ export interface SiteSettings {
   accentColor: string;
   homeText: string;
   announcement: string;
+  /** Show the announcement bar (text alone isn't enough). */
+  announcementOn: boolean;
+  /** Launcher release state drives every install/download CTA. */
+  launcherStatus: 'coming-soon' | 'beta' | 'released';
+  /** Show a 'Beta' badge next to launcher buttons. */
+  betaBadge: boolean;
   maintenance: boolean;
   maintenanceText: string;
   activeLanguages: string[];
@@ -37,6 +43,11 @@ export interface SiteSettings {
   waveEnabled: boolean;
   waveSpeed: number;
   waveColors: string[];
+  /** Optional developer-card fields (About page). */
+  devPhoto?: string;
+  devBio?: string;
+  itchUrl?: string;
+  gamejoltUrl?: string;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -46,6 +57,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   accentColor: '#f5c542',
   homeText: '',
   announcement: '',
+  announcementOn: true,
+  launcherStatus: 'beta',
+  betaBadge: true,
   maintenance: false,
   maintenanceText: '',
   activeLanguages: ['en', 'id', 'es', 'pt', 'ru', 'zh', 'ja'],
@@ -101,7 +115,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement.style;
     if (settings.accentColor) root.setProperty('--accent', settings.accentColor);
-    if (settings.siteName) document.title = `${settings.siteName} — Official Site & Workshop`;
+    if (settings.siteName) document.title = `${settings.siteName} — Mods & Originals`;
   }, [settings.accentColor, settings.siteName]);
 
   const value = useMemo(() => settings, [settings]);

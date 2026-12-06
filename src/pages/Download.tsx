@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
+import { useSettings } from '../settings';
 import { Loading } from '../components/ui';
+import { FollowButton } from '../components/FollowButton';
 
 // Public GitHub Releases — same repo hosts the website and launcher releases.
 const REPO = 'orbslingers/orbslingers.github.io';
@@ -35,6 +37,7 @@ function fmtDate(iso: string, lang: string): string {
 
 export default function Download() {
   const { t, lang } = useT();
+  const s = useSettings();
   const [rel, setRel] = useState<Release | null>(null);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -73,6 +76,16 @@ export default function Download() {
     <div className="container section" style={{ maxWidth: 860 }}>
       <h1>{t('dl.title')}</h1>
       <p className="muted" style={{ maxWidth: 720 }}>{t('dl.subtitle')}</p>
+
+      {s.launcherStatus === 'coming-soon' && (
+        <div className="note-box" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span>{t('launcher.installComing')}</span>
+          <FollowButton compact />
+        </div>
+      )}
+      {s.launcherStatus === 'beta' && s.betaBadge !== false && (
+        <p><span className="badge pending">{t('common.beta')}</span> <span className="muted">{t('launcher.installBeta')}</span></p>
+      )}
 
       {loading && <Loading />}
 

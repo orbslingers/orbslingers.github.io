@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
+import { formatDate } from '../date';
+import { markdownExcerpt } from '../markdown';
 import { Loading } from '../components/ui';
 
-interface NewsItem { id: string; title: string; body?: string; coverUrl?: string; date?: { toDate?: () => Date } | string; status?: string; }
+interface NewsItem { id: string; title: string; body?: string; coverUrl?: string; date?: unknown; status?: string }
 
 export default function News() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [items, setItems] = useState<NewsItem[] | null>(null);
 
   useEffect(() => {
@@ -33,20 +36,20 @@ export default function News() {
         </div>
       ) : (
         <div className="grid">
-          {items.map((n) => (
-            <article className="card" key={n.id}>
-              {n.coverUrl && <img src={n.coverUrl} alt="" loading="lazy" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />}
-              <div className="card-body">
-                <h3 className="card-title">{n.title}</h3>
-                {n.date && (
-                  <div className="card-meta" style={{ marginBottom: 8 }}>
-                    {new Date(typeof n.date === 'object' ? n.date.toDate?.() ?? 0 : n.date).toLocaleDateString()}
-                  </div>
-                )}
-                {n.body && <p style={{ whiteSpace: 'pre-wrap' }}>{n.body}</p>}
-              </div>
-            </article>
-          ))}
+          {items.map((n) => {
+            const dateStr = formatDate(n.date, lang);
+            const excerpt = n.body ? markdownExcerpt(n.body, 180) : '';
+            return (
+              <Link to={`/news/${n.id}`} className="card" key={n.id}>
+                {n.coverUrl && <img src={n.coverUrl} alt="" loading="lazy" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />}
+                <div className="card-body">
+                  <h3 className="card-title">{n.title}</h3>
+                  {dateStr && <div className="card-meta" style={{ marginBottom: 8 }}>{dateStr}</div>}
+                  {excerpt && <p className="muted" style={{ fontSize: '.88rem', margin: 0 }}>{excerpt}</p>}
+                </div>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

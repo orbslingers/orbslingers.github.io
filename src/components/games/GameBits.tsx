@@ -5,6 +5,7 @@ import { getFirebase } from '../../firebase';
 import { getCookiePrefs } from '../CookieBanner';
 import { useT } from '../../i18n';
 import { loc, type Game, type GameLink } from '../../data/games';
+import { FollowButton } from '../FollowButton';
 
 /** Original orb placeholder shown until real key art exists. */
 export function GameArt({ slug, kind = 'cover', className = '' }: { slug: string; kind?: 'banner' | 'cover' | 'og'; className?: string }) {
@@ -39,6 +40,53 @@ export function StatusBadge({ status }: { status: Game['status'] }) {
   const { t } = useT();
   const cls = status === 'released' ? 'approved' : status === 'beta' ? 'pending' : 'rejected';
   return <span className={`badge ${cls}`}>{t(`games.status.${status}`)}</span>;
+}
+
+/** 'Mod' / 'Original' badge driven by the game's type field. */
+export function TypeBadge({ game }: { game: Game }) {
+  const { t } = useT();
+  const type = game.type ?? 'mod';
+  return <span className={`badge type-badge type-${type}`}>{t(type === 'mod' ? 'games.typeMod' : 'games.typeOriginal')}</span>;
+}
+
+/** Trademark disclaimer — only for fan-made mods (type='mod'). */
+export function ModDisclaimer({ game, compact = false }: { game: Game; compact?: boolean }) {
+  const { t } = useT();
+  if ((game.type ?? 'mod') !== 'mod' || !game.baseGame) return null;
+  return (
+    <p className={`mod-disclaimer${compact ? ' compact' : ''}`}>
+      {t('games.modDisclaimer', { base: game.baseGame })}
+    </p>
+  );
+}
+
+/** 'Requires <baseGame>' note when the mod needs a legitimate base copy. */
+export function RequiresBase({ game }: { game: Game }) {
+  const { t } = useT();
+  if ((game.type ?? 'mod') !== 'mod' || !game.requiresBaseGame || !game.baseGame) return null;
+  return (
+    <p className="requires-base" title={t('games.requiresBaseNote')}>
+      ⚠ {t('games.requiresBase', { base: game.baseGame })}
+    </p>
+  );
+}
+
+/** Credits line — data-driven, falls back to the default credit. */
+export function GameCredits({ game }: { game: Game }) {
+  const { t } = useT();
+  const credits = game.credits ?? t('games.creditsFallback');
+  return credits ? <p className="game-credits muted">{credits}</p> : null;
+}
+
+/** Follow CTA shown on coming-soon projects. */
+export function ComingSoonCta() {
+  const { t } = useT();
+  return (
+    <div className="coming-soon-cta">
+      <span className="muted" style={{ fontSize: '.85rem' }}>{t('games.comingSoonCta')}</span>
+      <FollowButton compact />
+    </div>
+  );
 }
 
 const STORE_ICON: Record<string, string> = { itch: '🎮', gamejolt: '🕹', website: '🌐' };
@@ -93,12 +141,15 @@ export function GameCard({ game }: { game: Game }) {
       <div className="card-body">
         <div className="card-meta" style={{ marginBottom: 4 }}>
           <StatusBadge status={game.status} />
+          <TypeBadge game={game} />
           {game.version && <span className="tag ver">v{game.version}</span>}
           {game.platform?.map((p) => <span key={p} className="tag">{p}</span>)}
         </div>
         <h3 className="card-title">{game.title}{game.edition ? ` — ${game.edition}` : ''}</h3>
         <p className="muted" style={{ fontSize: '.85rem', margin: '4px 0 8px' }}>{loc(game.tagline, lang) || game.title}</p>
-        <StoreButtons game={game} primary={false} />
+        <RequiresBase game={game} />
+        {game.status === 'coming-soon' ? <ComingSoonCta /> : <StoreButtons game={game} primary={false} />}
+        <ModDisclaimer game={game} compact />
       </div>
     </Link>
   );
@@ -148,20 +199,27 @@ export function GameShowcase({ game }: { game: Game }) {
       <div className="showcase-info">
         {game.recommended && <span className="badge badge-gold">{t('home.spotlightBadge')}</span>}
         <StatusBadge status={game.status} />
+        <TypeBadge game={game} />
         <h3>{game.title}{game.edition ? ` — ${game.edition}` : ''}</h3>
         <p className="muted">{loc(game.tagline, lang)}</p>
+        <RequiresBase game={game} />
         {game.features?.length ? (
           <ul className="feat-list" style={{ margin: 0, fontSize: '.85rem' }}>
             {game.features.slice(0, 3).map((f, i) => <li key={i}>{f}</li>)}
           </ul>
         ) : null}
-        <div className="store-btns">
-          {game.links?.slice(0, 2).map((l, i) => (
-            <a key={i} className={i === 0 ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
-              href={l.url} target="_blank" rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}>{l.label}</a>
-          ))}
-        </div>
+        {game.status === 'coming-soon' || !game.links?.length ? (
+          <ComingSoonCta />
+        ) : (
+          <div className="store-btns">
+            {game.links.slice(0, 2).map((l, i) => (
+              <a key={i} className={i === 0 ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
+                href={l.url} target="_blank" rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}>{l.label}</a>
+            ))}
+          </div>
+        )}
+        <ModDisclaimer game={game} compact />
       </div>
     </Link>
   );

@@ -9,6 +9,8 @@ import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { Loading, Stars, EmptyState } from '../components/ui';
 import { ReportForm } from '../components/ReportForm';
+import { InstallButton } from '../components/InstallButton';
+import { formatDate } from '../date';
 import { useFavorites } from '../components/Favorites';
 
 interface Mod {
@@ -37,7 +39,7 @@ interface Comment { id: string; authorId?: string; authorName: string; authorPho
 
 export default function ModDetail() {
   const { id } = useParams<{ id: string }>();
-  const { t } = useT();
+  const { t, lang } = useT();
   const { user, login, isAdmin } = useAuth();
   const { isFavorite, toggle: toggleFav } = useFavorites();
   const [mod, setMod] = useState<Mod | null>(null);
@@ -143,7 +145,7 @@ export default function ModDetail() {
           </div>
           <p className="muted" style={{ fontSize: '.85rem' }}>
             {t('mod.author')} {mod.authorName ?? '—'}
-            {mod.createdAt ? ` · ${t('mod.releaseDate')} ${new Date((mod.createdAt as { toDate?: () => Date }).toDate?.() ?? 0).toLocaleDateString()}` : ''}
+            {formatDate(mod.createdAt, lang) ? ` · ${t('mod.releaseDate')} ${formatDate(mod.createdAt, lang)}` : ''}
           </p>
           <p style={{ whiteSpace: 'pre-wrap' }}>{mod.description}</p>
           {mod.sha256 && <p className="muted" style={{ fontSize: '.75rem', wordBreak: 'break-all' }}>SHA-256: {mod.sha256}</p>}
@@ -154,7 +156,7 @@ export default function ModDetail() {
           )}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <button className="btn btn-primary" onClick={download}>⬇ {t('common.download')} {mod.fileName ? `(${mod.fileName})` : ''}</button>
-            <a className="btn" href={`orbslingers://install?mod=${mod.id}`} title="OrbSlingers Workshop Launcher">🖥 {t('mod.install')}</a>
+            <InstallButton modId={mod.id} fileUrl={mod.fileUrl} className="btn" />
             <button className="btn" onClick={() => user ? toggleFav(mod.id) : login()}>{fav ? '❤️' : '🤍'} {t('common.favorite')}</button>
             <button className="btn" onClick={() => setReportOpen(!reportOpen)}>{t('common.report')}</button>
           </div>
@@ -172,15 +174,13 @@ export default function ModDetail() {
       {/* Sticky download box */}
       <aside className="download-box">
         <h3 style={{ marginTop: 0, fontSize: '1.05rem' }}>{t('mod.downloadBox')}</h3>
-        <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={download}>
-          🖥 {t('mod.install')}
-        </button>
-        <a className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} href={`orbslingers://install?mod=${mod.id}`}>
+        <InstallButton modId={mod.id} fileUrl={mod.fileUrl} className="btn btn-primary" />
+        <button className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={download}>
           ⬇ {t('common.download')} {mod.fileName ? `(${mod.fileName})` : ''}
-        </a>
+        </button>
         <div className="card-meta" style={{ fontSize: '.78rem' }}>
           {mod.fileSize ? <span>{(mod.fileSize / 1048576).toFixed(1)} MB</span> : null}
-          {mod.createdAt ? <span>{new Date((mod.createdAt as { toDate?: () => Date }).toDate?.() ?? 0).toLocaleDateString()}</span> : null}
+          {formatDate(mod.createdAt, lang) ? <span>{formatDate(mod.createdAt, lang)}</span> : null}
         </div>
         {mod.sha256 && (
           <div className="hash-row" style={{ marginTop: 10 }}>

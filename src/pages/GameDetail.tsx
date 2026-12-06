@@ -4,7 +4,8 @@ import { collection, getDocs, query, where, limit } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
 import { useGame } from '../games';
 import { loc, type Game } from '../data/games';
-import { GameArt, StatusBadge, StoreButtons, EmbedGate } from '../components/games/GameBits';
+import { formatDate } from '../date';
+import { GameArt, StatusBadge, TypeBadge, StoreButtons, EmbedGate, ModDisclaimer, RequiresBase, GameCredits, ComingSoonCta } from '../components/games/GameBits';
 import { useT } from '../i18n';
 import { Loading, EmptyState } from '../components/ui';
 import NotFound from './NotFound';
@@ -86,15 +87,22 @@ export default function GameDetail() {
   const [lb, setLb] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Mods tagged for this game (match by title keywords or game field).
+  // Mods tagged for this game — match the mod's target-game field against
+  // this game's title/baseGame/edition, with keyword fallback.
   useEffect(() => {
     const fb = getFirebase();
     if (!fb || !game) { setMods([]); return; }
+    const targets = new Set(
+      [game.title, game.edition ? `${game.title} ${game.edition}` : '', game.baseGame ?? '']
+        .map((x) => x.toLowerCase()).filter(Boolean),
+    );
     const keywords = game.title.toLowerCase().split(/\s+/).filter((w) => w.length > 3);
     getDocs(query(collection(fb.db, 'mods'), where('status', '==', 'approved'), limit(100)))
       .then((snap) => {
         const all = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ModLite, 'id'>) }));
         const matched = all.filter((m) => {
+          const target = (m.game ?? '').toLowerCase();
+          if (targets.has(target)) return true;
           const hay = `${m.title} ${m.game}`.toLowerCase();
           return keywords.some((k) => hay.includes(k)) || hay.includes(game.slug);
         });
@@ -125,37 +133,41 @@ export default function GameDetail() {
           <div>
             <div className="card-meta" style={{ marginBottom: 8 }}>
               <StatusBadge status={game.status} />
+              <TypeBadge game={game} />
               {game.recommended && <span className="badge gold">{t('games.recommended')}</span>}
               {game.version && <span className="tag ver">v{game.version}</span>}
-              {game.releaseDate && <span className="tag">{new Date(game.releaseDate).toLocaleDateString(lang)}</span>}
+              {formatDate(game.releaseDate, lang) && <span className="tag">{formatDate(game.releaseDate, lang)}</span>}
             </div>
             <h1 style={{ margin: '4px 0 2px' }}>{fullTitle}</h1>
             <p className="muted" style={{ fontSize: '1.05rem', margin: 0 }}>{loc(game.tagline, lang)}</p>
           </div>
           <div className="game-head-actions">
-            <StoreButtons game={game} />
+            {game.status === 'coming-soon' || !game.links?.length ? <ComingSoonCta /> : <StoreButtons game={game} />}
             <button className="btn btn-ghost btn-sm" onClick={share}>🔗 {copied ? t('games.copied') : t('games.share')}</button>
           </div>
         </div>
 
         <EditionSwitcher game={game} all={games} />
+        <RequiresBase game={game} />
 
-        {/* Mobile sticky CTA */}
-        <div className="game-sticky-cta">
-          <StoreButtons game={game} />
-        </div>
+        {/* Mobile sticky CTA — single download group */}
+        {game.status !== 'coming-soon' && game.links?.length ? (
+          <div className="game-sticky-cta">
+            <StoreButtons game={game} />
+          </div>
+        ) : null}
 
         {game.trailerUrl && <EmbedGate url={game.trailerUrl} label={`${fullTitle} trailer`} />}
 
-        {shots.length > 0 && (
-          <>
-            <h2>{t('mod.screenshots')}</h2>
-            <div className="gallery">
-              {shots.map((s, i) => (
-                <img key={i} src={s.src} alt={s.alt ?? `${fullTitle} screenshot ${i + 1}`} loading="lazy" onClick={() => setLb(i)} />
-              ))}
-            </div>
-          </>
+        <h2>{t('mod.screenshots')}</h2>
+        {shots.length > 0 ? (
+          <div className="gallery">
+            {shots.map((s, i) => (
+              <img key={i} src={s.src} alt={s.alt ?? `${fullTitle} screenshot ${i + 1}`} loading="lazy" onClick={() => setLb(i)} />
+            ))}
+          </div>
+        ) : (
+          <p className="muted shots-pending">{t('games.shotsPending')}</p>
         )}
 
         <div className="game-cols">
@@ -187,16 +199,18 @@ export default function GameDetail() {
             {game.changelogUrl && (
               <p><a href={game.changelogUrl} target="_blank" rel="noopener noreferrer">{t('games.changelog')} ↗</a></p>
             )}
+            <ModDisclaimer game={game} />
+            <GameCredits game={game} />
             <p className="muted" style={{ fontSize: '.8rem' }}>{t('games.disclaimer')}</p>
           </div>
 
           <aside className="game-side">
             <div className="glass" style={{ padding: 16 }}>
-              <h3 style={{ marginTop: 0 }}>{t('games.getGame')}</h3>
-              <StoreButtons game={game} />
+              <h3 style={{ marginTop: 0 }}>{t('games.details')}</h3>
               <dl className="meta-list">
                 {game.version && <><dt>{t('games.version')}</dt><dd>v{game.version}</dd></>}
-                {game.updatedAt && <><dt>{t('games.updated')}</dt><dd>{new Date(game.updatedAt).toLocaleDateString(lang)}</dd></>}
+                {formatDate(game.updatedAt, lang) && <><dt>{t('games.updated')}</dt><dd>{formatDate(game.updatedAt, lang)}</dd></>}
+                {game.distribution && <><dt>{t('admin.gameDistribution')}</dt><dd>{t(`admin.gameDist${game.distribution === 'patch' ? 'Patch' : 'Standalone'}`)}</dd></>}
               </dl>
             </div>
           </aside>
@@ -220,7 +234,7 @@ export default function GameDetail() {
             ))}
           </div>
         )}
-        <p><Link to={`/workshop?game=${encodeURIComponent(game.title)}`}>{t('games.browseMods')} →</Link></p>
+        <p><Link to={`/workshop?game=${encodeURIComponent(game.title)}`} className="link-plain">{t('games.browseMods')} →</Link></p>
 
         {/* Other games */}
         {others.length > 0 && (

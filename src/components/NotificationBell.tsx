@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n';
 import { useAuth } from '../auth';
+import { formatDate } from '../date';
 import { enablePushNotifications, useForegroundMessages } from './push';
 
 interface Notif {
@@ -12,7 +13,7 @@ interface Notif {
 }
 
 export function NotificationBell() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notif[]>([]);
@@ -114,7 +115,7 @@ export function NotificationBell() {
             <div key={n.id} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', opacity: n.read ? .65 : 1 }}>
               <div style={{ fontWeight: 700, fontSize: '.9rem' }}>{n.title}</div>
               {n.body && <div style={{ fontSize: '.82rem', color: 'var(--text-dim)' }}>{n.body}</div>}
-              {n.createdAt?.toDate && <div style={{ fontSize: '.72rem', color: 'var(--text-dim)', marginTop: 3 }}>{n.createdAt.toDate().toLocaleString()}</div>}
+              {n.createdAt?.toDate && <div style={{ fontSize: '.72rem', color: 'var(--text-dim)', marginTop: 3 }}>{formatDate(n.createdAt, lang)}</div>}
             </div>
           ))}
         </div>

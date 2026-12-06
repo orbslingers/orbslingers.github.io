@@ -1051,3 +1051,86 @@ h1.hero-title, .hero h1 { letter-spacing: -0.02em; }
   background: linear-gradient(135deg, rgba(168,85,247,.2), rgba(59,130,246,.15));
   border: 1px solid rgba(168,85,247,.55); color: #c4b5fd;
 }
+
+/* ===== Phase H: Mods & Originals ===== */
+
+/* Type badges — Mod (blue) / Original (gold) */
+.type-badge.type-mod { background: rgba(59,130,246,.16); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); }
+.type-badge.type-original { background: rgba(245,197,66,.14); color: var(--accent); border: 1px solid rgba(245,197,66,.4); }
+
+/* Fan-made mod disclaimer + requires-base note */
+.mod-disclaimer { font-size: .72rem; color: var(--text-dim); line-height: 1.45; margin: 8px 0 0; }
+.mod-disclaimer.compact { font-size: .68rem; }
+.requires-base {
+  font-size: .78rem; color: var(--accent); margin: 6px 0 0;
+  display: flex; align-items: center; gap: 5px;
+}
+.game-credits { font-size: .78rem; margin: 10px 0 0; }
+.shots-pending { font-size: .9rem; padding: 18px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; }
+
+/* Coming-soon CTA (Follow for release news) */
+.coming-soon-cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+/* Step icons in How-it-works */
+.step-icon { font-size: 1.4rem; display: block; margin-bottom: 6px; }
+
+/* Original soundtrack badge in music player */
+.badge-orig {
+  background: rgba(168,85,247,.18); color: #c4b5fd;
+  border: 1px solid rgba(168,85,247,.45); font-size: .62rem; margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* Modal dialog (install explainer) */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(4,6,12,.7); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; z-index: 300; padding: 16px;
+}
+.modal-card { max-width: 440px; width: 100%; }
+
+/* Markdown body (news articles + admin preview) */
+.md-body h2.md-h { font-size: 1.35rem; margin: 22px 0 10px; }
+.md-body h3.md-h { font-size: 1.12rem; margin: 18px 0 8px; }
+.md-body h4.md-h { font-size: 1rem; margin: 14px 0 6px; }
+.md-body p { line-height: 1.7; margin: 10px 0; }
+.md-body ul, .md-body ol { padding-left: 1.4rem; margin: 10px 0; line-height: 1.7; }
+.md-body a { color: var(--accent-3); }
+.md-body a:hover { text-decoration: underline; }
+
+/* Announcement ticker — stronger contrast */
+.announcement-bar { color: var(--text); }
+
+/* Hero orb path strictly behind text */
+.hero-orb-path { z-index: 0; }
+
+/* Music player collapses to icon row on phones */
+@media (max-width: 720px) {
+  .music-player .mp-extra { display: none; }
+  .music-player { padding: 8px 10px; gap: 6px; }
+}
+
+/* Global dark form controls (selects/inputs outside .field/.toolbar) */
+select, input[type="search"], input[type="text"], input[type="email"], input[type="number"], input:not([type]) {
+  background: var(--bg-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 10px; padding: 9px 12px; font-size: .9rem; font-family: inherit;
+}
+select option { background: var(--bg-2); color: var(--text); }
+select { cursor: pointer; }
+
+/* Plain inline links (legal/browse) — no underline */
+a.link-plain, p a.link-plain { text-decoration: none; }
+a.link-plain:hover { text-decoration: underline; }
+
+/* Stronger banner scrim so badges/taglines stay readable (Phase H) */
+.game-hero::after {
+  background: linear-gradient(90deg, transparent 30%, rgba(10,12,24,.55) 65%, rgba(10,12,24,.92) 100%);
+}
+@media (max-width: 720px) {
+  .game-hero::after { background: linear-gradient(0deg, rgba(10,12,24,.9) 0%, rgba(10,12,24,.4) 45%, transparent 70%); }
+}
+
+/* Single-row header on wide screens */
+@media (min-width: 861px) {
+  .header-inner { flex-wrap: nowrap; }
+  .nav { flex-wrap: nowrap; }
+}

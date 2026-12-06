@@ -4,7 +4,7 @@ import { useSettings } from '../settings';
 import { FollowButton } from '../components/FollowButton';
 
 const TIMELINE = [
-  { date: '2025', titleKey: 'about.tl1Title', descKey: 'about.tl1Desc' },
+  { date: '2026', titleKey: 'about.tl1Title', descKey: 'about.tl1Desc' },
   { date: '2026', titleKey: 'about.tl2Title', descKey: 'about.tl2Desc' },
   { date: '2026', titleKey: 'about.tl3Title', descKey: 'about.tl3Desc' },
 ] as const;
@@ -52,10 +52,21 @@ export default function About() {
         {/* Developer card */}
         <div className="glass b-5">
           <h2 style={{ marginTop: 0, fontSize: '1.3rem' }}>{t('about.developer')}</h2>
-          <p><strong>Rizky Dwi Ramadhan</strong> — OrbSlingers</p>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 10 }}>
+            {s.devPhoto
+              ? <img src={s.devPhoto} alt="Rizky Dwi Ramadhan" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border)' }} />
+              : <img src="/assets/logo-orbslingers.svg" alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'contain', background: 'var(--bg-2)', padding: 8 }} />}
+            <div>
+              <strong>Rizky Dwi Ramadhan</strong> — OrbSlingers
+              {s.devBio && <p className="muted" style={{ fontSize: '.85rem', margin: '4px 0 0' }}>{s.devBio}</p>}
+            </div>
+          </div>
           <p className="muted" style={{ fontSize: '.9rem' }}>{t('home.communityDesc')}</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            {s.itchUrl && <a className="btn btn-sm" href={s.itchUrl} target="_blank" rel="noopener noreferrer">🎮 itch.io</a>}
+            {s.gamejoltUrl && <a className="btn btn-sm" href={s.gamejoltUrl} target="_blank" rel="noopener noreferrer">🕹 Game Jolt</a>}
             <a className="btn btn-sm" href={s.youtubeUrl} target="_blank" rel="noopener noreferrer">▶ YouTube</a>
+            <a className="btn btn-sm btn-discord" href={s.discordUrl} target="_blank" rel="noopener noreferrer">💬 Discord</a>
             <FollowButton />
           </div>
         </div>
@@ -89,7 +100,8 @@ export default function About() {
       </div>
 
       <p className="muted" style={{ marginTop: 26 }}>
-        <Link to="/terms">{t('legal.terms')}</Link> · <Link to="/privacy">{t('legal.privacy')}</Link>
+        {t('about.artCredits')} ·{' '}
+        <Link to="/terms" className="link-plain">{t('legal.terms')}</Link> · <Link to="/privacy" className="link-plain">{t('legal.privacy')}</Link>
       </p>
     </div>
   );

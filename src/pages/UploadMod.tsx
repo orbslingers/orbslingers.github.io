@@ -297,6 +297,9 @@ export default function UploadMod() {
         </div>
         </>)}
       </form>
+      <p className="muted" style={{ fontSize: '.78rem', marginTop: 14, textAlign: 'center' }}>
+        <Link to="/terms">{t('legal.terms')}</Link> · <Link to="/privacy">{t('legal.privacy')}</Link>
+      </p>
     </div>
   );
 }

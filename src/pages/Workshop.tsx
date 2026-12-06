@@ -5,13 +5,14 @@ import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
 import { EmptyState, Loading, Stars } from '../components/ui';
+import { InstallButton } from '../components/InstallButton';
 import { LEGAL_UPDATED } from '../legal/id';
 
 interface Mod {
   id: string; title: string; game: string; version: string;
   description?: string; tags?: string[]; downloads: number;
   ratingAvg: number; ratingCount: number; authorName?: string; authorId?: string;
-  screenshotUrls?: string[]; screenshotUrl?: string; status?: string;
+  screenshotUrls?: string[]; screenshotUrl?: string; status?: string; fileUrl?: string;
   createdAt?: { toDate?: () => Date } | string;
 }
 
@@ -115,7 +116,7 @@ export default function Workshop() {
             <option value="popular">{t('workshop.sortPopular')}</option>
             <option value="rating">{t('workshop.sortRating')}</option>
           </select>
-          <span className="muted" style={{ fontSize: '.82rem' }}>{filtered.length} {t('workshop.results')}</span>
+          <span className="muted" style={{ fontSize: '.82rem' }}>{filtered.length} {filtered.length === 1 ? t('workshop.resultOne') : t('workshop.results')}</span>
         </div>
       </div>
       {allTags.length > 0 && (
@@ -154,7 +155,7 @@ export default function Workshop() {
                     <span>⬇ {m.downloads ?? 0}</span>
                     <Stars value={m.ratingAvg ?? 0} readonly />
                   </div>
-                  <Link to={`/workshop/${m.id}`} className="btn btn-primary btn-sm mod-install">{t('workshop.install')}</Link>
+                  <InstallButton modId={m.id} fileUrl={m.fileUrl} />
                 </div>
               </div>
             ))}

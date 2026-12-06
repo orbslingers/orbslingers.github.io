@@ -19,12 +19,32 @@
     "status": "released",
     "recommended": true,
     "featuredOrder": 1,
-    "platform": ["Windows"],
-    "links": [
-      { "label": "Download di itch.io", "url": "https://orbslingers.itch.io/zuma-luxury-reborn", "store": "itch" },
-      { "label": "Main di Game Jolt", "url": "https://gamejolt.com/games/zuma-luxury-reborn/1035425", "store": "gamejolt" }
+    "platform": [
+      "Windows"
     ],
-    "tags": ["zuma", "puzzle", "arcade", "marble"]
+    "links": [
+      {
+        "label": "Download di itch.io",
+        "url": "https://orbslingers.itch.io/zuma-luxury-reborn",
+        "store": "itch"
+      },
+      {
+        "label": "Main di Game Jolt",
+        "url": "https://gamejolt.com/games/zuma-luxury-reborn/1035425",
+        "store": "gamejolt"
+      }
+    ],
+    "tags": [
+      "zuma",
+      "puzzle",
+      "arcade",
+      "marble"
+    ],
+    "type": "mod",
+    "baseGame": "Zuma Deluxe",
+    "requiresBaseGame": true,
+    "distribution": "patch",
+    "credits": "Art and design by OrbSlingers"
   },
   {
     "slug": "zuma-legacy-hd",
@@ -47,12 +67,33 @@
     "status": "released",
     "recommended": true,
     "featuredOrder": 2,
-    "platform": ["Windows"],
-    "links": [
-      { "label": "Download di itch.io", "url": "https://orbslingers.itch.io/zuma-legacy", "store": "itch" },
-      { "label": "Main di Game Jolt", "url": "https://gamejolt.com/games/zuma-legacy/1020883", "store": "gamejolt" }
+    "platform": [
+      "Windows"
     ],
-    "tags": ["zuma", "puzzle", "arcade", "marble", "legacy"]
+    "links": [
+      {
+        "label": "Download di itch.io",
+        "url": "https://orbslingers.itch.io/zuma-legacy",
+        "store": "itch"
+      },
+      {
+        "label": "Main di Game Jolt",
+        "url": "https://gamejolt.com/games/zuma-legacy/1020883",
+        "store": "gamejolt"
+      }
+    ],
+    "tags": [
+      "zuma",
+      "puzzle",
+      "arcade",
+      "marble",
+      "legacy"
+    ],
+    "type": "mod",
+    "baseGame": "Zuma Deluxe",
+    "requiresBaseGame": true,
+    "distribution": "patch",
+    "credits": "Art and design by OrbSlingers"
   },
   {
     "slug": "zuma-legacy-classic",
@@ -75,12 +116,33 @@
     "status": "released",
     "recommended": true,
     "featuredOrder": 3,
-    "platform": ["Windows"],
-    "links": [
-      { "label": "Download di itch.io", "url": "https://orbslingers.itch.io/zuma-legacy-classic", "store": "itch" },
-      { "label": "Main di Game Jolt", "url": "https://gamejolt.com/games/zuma-legacy/1020883", "store": "gamejolt" }
+    "platform": [
+      "Windows"
     ],
-    "tags": ["zuma", "puzzle", "arcade", "marble", "legacy"]
+    "links": [
+      {
+        "label": "Download di itch.io",
+        "url": "https://orbslingers.itch.io/zuma-legacy-classic",
+        "store": "itch"
+      },
+      {
+        "label": "Main di Game Jolt",
+        "url": "https://gamejolt.com/games/zuma-legacy/1020883",
+        "store": "gamejolt"
+      }
+    ],
+    "tags": [
+      "zuma",
+      "puzzle",
+      "arcade",
+      "marble",
+      "legacy"
+    ],
+    "type": "mod",
+    "baseGame": "Zuma Deluxe",
+    "requiresBaseGame": true,
+    "distribution": "patch",
+    "credits": "Art and design by OrbSlingers"
   },
   {
     "slug": "zuma-nelux-prime",
@@ -102,10 +164,57 @@
     "status": "released",
     "recommended": true,
     "featuredOrder": 4,
-    "platform": ["Windows"],
-    "links": [
-      { "label": "Main di Game Jolt", "url": "https://gamejolt.com/games/ZNeluxPrime/932580", "store": "gamejolt" }
+    "platform": [
+      "Windows"
     ],
-    "tags": ["zuma", "puzzle", "arcade", "marble", "nelux"]
+    "links": [
+      {
+        "label": "Main di Game Jolt",
+        "url": "https://gamejolt.com/games/ZNeluxPrime/932580",
+        "store": "gamejolt"
+      }
+    ],
+    "tags": [
+      "zuma",
+      "puzzle",
+      "arcade",
+      "marble",
+      "nelux"
+    ],
+    "type": "mod",
+    "baseGame": "Zuma Deluxe",
+    "requiresBaseGame": true,
+    "distribution": "patch",
+    "credits": "Art and design by OrbSlingers"
+  },
+  {
+    "slug": "blitz-orb",
+    "title": "Blitz Orb",
+    "type": "original",
+    "status": "coming-soon",
+    "recommended": false,
+    "featuredOrder": 50,
+    "platform": [
+      "Windows"
+    ],
+    "links": [],
+    "tags": [
+      "original",
+      "arcade",
+      "marble"
+    ],
+    "credits": "Art and design by OrbSlingers",
+    "tagline": {
+      "id": "Proyek orisinal OrbSlingers — segera hadir.",
+      "en": "An original OrbSlingers project — coming soon."
+    },
+    "description": {
+      "id": "Blitz Orb adalah proyek game orisinal dari OrbSlingers. Ikuti OrbSlingers untuk mendapat notifikasi saat dirilis.",
+      "en": "Blitz Orb is an original OrbSlingers game project. Follow OrbSlingers to get notified when it launches."
+    },
+    "features": [
+      "Proyek orisinal",
+      "Dalam pengembangan"
+    ]
   }
 ]

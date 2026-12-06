@@ -1,19 +1,24 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { collection, getDocs, getCountFromServer, query, where, orderBy, limit } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where, orderBy, limit } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
 import { useGames } from '../games';
-import { GameCarousel } from '../components/games/GameCarousel';
+import { formatDate } from '../date';
+import { markdownExcerpt } from '../markdown';
 import { GameCard, GameShowcase } from '../components/games/GameBits';
+import { FollowButton } from '../components/FollowButton';
 
 interface Mod {
   id: string; title: string; game: string; version: string;
   downloads: number; ratingAvg: number; ratingCount: number;
   authorName?: string; screenshotUrls?: string[];
 }
-interface NewsItem { id: string; title: string; coverUrl?: string; date?: unknown; status?: string }
+interface NewsItem { id: string; title: string; body?: string; coverUrl?: string; date?: unknown; status?: string }
+interface PublicStats { mods?: number; downloads?: number; followers?: number }
+
+const STEP_ICONS = ['🔍', '⬇', '🎮'] as const;
 
 export default function Home() {
   const { t, lang } = useT();
@@ -22,11 +27,11 @@ export default function Home() {
   const recommended = games.filter((g) => g.recommended);
   const [featured, setFeatured] = useState<Mod[] | null>(null);
   const [news, setNews] = useState<NewsItem[]>([]);
-  const [stats, setStats] = useState<{ mods: number; downloads: number; followers: number } | null>(null);
+  const [stats, setStats] = useState<PublicStats | null>(null);
 
   useEffect(() => {
     const fb = getFirebase();
-    if (!fb) { setFeatured([]); setStats({ mods: 0, downloads: 0, followers: 0 }); return; }
+    if (!fb) { setFeatured([]); setStats(null); return; }
     const load = async () => {
       try {
         const q = query(collection(fb.db, 'mods'), where('status', '==', 'approved'), orderBy('downloads', 'desc'), limit(6));
@@ -37,27 +42,25 @@ export default function Home() {
         const n = await getDocs(query(collection(fb.db, 'news'), orderBy('date', 'desc'), limit(3)));
         setNews(n.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<NewsItem, 'id'>) })).filter((x) => x.status !== 'draft'));
       } catch { setNews([]); }
+      // Public aggregate doc written by Admin → Dashboard ("Refresh stats").
+      // Banner hides entirely when the doc is missing or all values are zero.
       try {
-        const [mc, fc, allMods] = await Promise.all([
-          getCountFromServer(query(collection(fb.db, 'mods'), where('status', '==', 'approved'))),
-          getCountFromServer(collection(fb.db, 'follows')),
-          getDocs(query(collection(fb.db, 'mods'), where('status', '==', 'approved'), limit(500))),
-        ]);
-        setStats({
-          mods: mc.data().count,
-          followers: fc.data().count,
-          downloads: allMods.docs.reduce((a, d) => a + ((d.data().downloads as number) ?? 0), 0),
-        });
+        const snap = await getDoc(doc(fb.db, 'stats', 'public'));
+        const d = snap.exists() ? (snap.data() as PublicStats) : null;
+        const total = (d?.mods ?? 0) + (d?.downloads ?? 0) + (d?.followers ?? 0);
+        setStats(d && total > 0 ? d : null);
       } catch { setStats(null); }
     };
     load();
   }, [s.featuredMods]);
 
   const fmt = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
+  const launcherComing = s.launcherStatus === 'coming-soon';
+  const launcherBeta = s.launcherStatus === 'beta';
 
   return (
     <>
-      {/* Hero + orb animation */}
+      {/* Hero + orb animation (orb path stays behind the text layer) */}
       <section className="hero" style={{ position: 'relative', overflow: 'hidden' }}>
         <svg className="hero-orb-path" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
           <path id="orbPath" d="M -50 220 C 150 60, 350 280, 550 120 S 850 200, 950 80" fill="none" stroke="rgba(74,168,255,.15)" strokeWidth="2" strokeDasharray="6 8" />
@@ -68,34 +71,40 @@ export default function Home() {
             <animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite"><mpath href="#orbPath" /></animateMotion>
           </circle>
         </svg>
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', zIndex: 1 }}>
           <h1>{t('home.heroTitle')}</h1>
           <p>{s.homeText || t('home.heroSubtitle')}</p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center' }}>
             <Link to="/games" className="btn btn-primary btn-lg btn-pulse">{t('home.downloadGame')}</Link>
             <Link to="/workshop" className="btn btn-secondary btn-lg">{t('home.exploreWorkshop')}</Link>
-            <Link to="/download" className="btn btn-ghost btn-lg">{t('home.downloadLauncher')}</Link>
+            {launcherComing ? (
+              <>
+                <span className="btn btn-ghost btn-lg" aria-disabled="true">{t('common.notYet')}</span>
+                <FollowButton compact />
+              </>
+            ) : (
+              <Link to="/download" className="btn btn-ghost btn-lg">
+                ⬇ {t('home.downloadLauncher')}{launcherBeta && s.betaBadge ? ` (${t('common.beta')})` : ''}
+              </Link>
+            )}
           </div>
         </div>
       </section>
 
-      {s.announcement && <div className="announcement-bar">📢 {s.announcement}</div>}
+      {s.announcementOn && s.announcement && <div className="announcement-bar">📢 {s.announcement}</div>}
 
-      {/* Featured games carousel */}
-      <div className="container" style={{ paddingTop: 18 }}>
-        <GameCarousel games={games} />
-      </div>
+      {/* Stats — thin full-width banner (aggregate doc; hidden when empty) */}
+      {stats && (
+        <section className="container" style={{ paddingTop: 10 }}>
+          <div className="stat-banner reveal">
+            <div className="stat-card"><div className="stat-value">{fmt(stats.mods ?? 0)}</div><div className="stat-label">{t('home.statMods')}</div></div>
+            <div className="stat-card"><div className="stat-value">{fmt(stats.downloads ?? 0)}</div><div className="stat-label">{t('home.statDownloads')}</div></div>
+            <div className="stat-card"><div className="stat-value">{fmt(stats.followers ?? 0)}</div><div className="stat-label">{t('home.statFollowers')}</div></div>
+          </div>
+        </section>
+      )}
 
-      {/* Stats — thin full-width banner */}
-      <section className="container" style={{ paddingTop: 10 }}>
-        <div className="stat-banner reveal">
-          <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.mods) : '—'}</div><div className="stat-label">{t('home.statMods')}</div></div>
-          <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.downloads) : '—'}</div><div className="stat-label">{t('home.statDownloads')}</div></div>
-          <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.followers) : '—'}</div><div className="stat-label">{t('home.statFollowers')}</div></div>
-        </div>
-      </section>
-
-      {/* OrbSlingers Pick — wide showcase card (55/45) */}
+      {/* Mods & Originals — wide showcase card (55/45) */}
       <section className="section container">
         <div className="section-head" style={{ marginBottom: 12 }}>
           <h2 style={{ fontSize: '1.3rem' }}>{t('games.recommended')}</h2>
@@ -121,6 +130,7 @@ export default function Home() {
         <div className="steps how-row reveal-grid">
           {[1, 2, 3].map((i, idx) => (
             <div className="glass step-card reveal" key={i} data-step={`0${i}`} style={{ transitionDelay: `${idx * 100}ms`, paddingLeft: 56 }}>
+              <span className="step-icon" aria-hidden="true">{STEP_ICONS[i - 1]}</span>
               <strong>{t(`home.step${i}Title`)}</strong>
               <p className="muted" style={{ fontSize: '.85rem', margin: '6px 0 0' }}>{t(`home.step${i}Desc`)}</p>
             </div>
@@ -181,15 +191,20 @@ export default function Home() {
           <div className="empty-compact"><span className="big">📰</span><span className="ec-text">{t('news.empty')}</span><Link to="/news" className="btn btn-sm">{t('nav.news')}</Link></div>
         ) : (
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
-            {news.map((n) => (
-              <Link to={`/news/${n.id}`} className="card" key={n.id}>
-                {n.coverUrl && <img src={n.coverUrl} alt="" loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover' }} />}
-                <div className="card-body">
-                  <h3 className="card-title" style={{ fontSize: '.95rem' }}>{n.title}</h3>
-                  {n.date != null && <div className="card-meta">{new Date(n.date as string | number | Date).toLocaleDateString(lang)}</div>}
-                </div>
-              </Link>
-            ))}
+            {news.map((n) => {
+              const excerpt = n.body ? markdownExcerpt(n.body, 140) : '';
+              const dateStr = formatDate(n.date, lang);
+              return (
+                <Link to={`/news/${n.id}`} className="card" key={n.id}>
+                  {n.coverUrl && <img src={n.coverUrl} alt="" loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover' }} />}
+                  <div className="card-body">
+                    <h3 className="card-title" style={{ fontSize: '.95rem' }}>{n.title}</h3>
+                    {excerpt && <p className="muted" style={{ fontSize: '.8rem', margin: '4px 0 6px' }}>{excerpt}</p>}
+                    {dateStr && <div className="card-meta">{dateStr}</div>}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

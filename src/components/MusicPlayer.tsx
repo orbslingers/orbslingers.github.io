@@ -29,31 +29,24 @@ export function MusicPlayer() {
   const playlist = s.musicPlaylist ?? [];
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [ready, setReady] = useState(false);   // audio element created (post-gesture)
+  const [ready, setReady] = useState(false);   // audio element created (on first Play press)
   const [playing, setPlaying] = useState(false);
   const [index, setIndex] = useState(() => Math.min(loadPrefs().index, Math.max(0, playlist.length - 1)));
   const [muted, setMuted] = useState(() => loadPrefs().muted);
   const [volume, setVolume] = useState(() => loadPrefs().volume);
 
-  // First-gesture gate: create the <audio> element only after user interaction.
-  useEffect(() => {
-    if (ready || playlist.length === 0) return;
-    const start = () => {
-      const a = new Audio();
-      a.preload = 'none';
-      a.volume = loadPrefs().muted ? 0 : loadPrefs().volume;
-      audioRef.current = a;
-      setReady(true);
-      window.removeEventListener('pointerdown', start);
-      window.removeEventListener('keydown', start);
-    };
-    window.addEventListener('pointerdown', start);
-    window.addEventListener('keydown', start);
-    return () => {
-      window.removeEventListener('pointerdown', start);
-      window.removeEventListener('keydown', start);
-    };
-  }, [ready, playlist.length]);
+  // Audio element is created lazily — playback starts ONLY when the user
+  // explicitly presses Play (no autoplay after generic page interaction).
+  const ensureAudio = useCallback(() => {
+    if (audioRef.current) return audioRef.current;
+    const a = new Audio();
+    a.preload = 'none';
+    const p = loadPrefs();
+    a.volume = p.muted ? 0 : p.volume;
+    audioRef.current = a;
+    setReady(true);
+    return a;
+  }, []);
 
   // Keep index in range when playlist changes.
   useEffect(() => {
@@ -92,11 +85,14 @@ export function MusicPlayer() {
   useEffect(() => { savePrefs({ volume, muted, index }); }, [volume, muted, index]);
 
   const toggle = useCallback(() => {
-    const a = audioRef.current;
-    if (!a) return;
+    const a = ensureAudio();
     if (playing) { a.pause(); setPlaying(false); }
-    else { a.play().then(() => setPlaying(true)).catch(() => {}); }
-  }, [playing]);
+    else {
+      // If the track src isn't loaded yet the ready-effect will play it;
+      // calling play() here covers the already-loaded case.
+      a.play().then(() => setPlaying(true)).catch(() => {});
+    }
+  }, [playing, ensureAudio]);
 
   const next = useCallback(() => {
     setIndex((i) => (playlist.length ? (i + 1) % playlist.length : 0));
@@ -122,11 +118,12 @@ export function MusicPlayer() {
       <button className="btn btn-sm btn-primary" onClick={toggle} aria-label={playing ? t('music.pause') : t('music.play')}>
         {playing ? '⏸' : '▶'}
       </button>
-      <button className="btn btn-sm" onClick={next} aria-label={t('music.next')}>⏭</button>
-      <button className="btn btn-sm" onClick={() => { const m = !muted; setMuted(m); if (audioRef.current) audioRef.current.volume = m ? 0 : volume; }} aria-label={muted ? '🔇' : '🔊'}>
+      <button className="btn btn-sm mp-extra" onClick={next} aria-label={t('music.next')}>⏭</button>
+      <button className="btn btn-sm mp-extra" onClick={() => { const m = !muted; setMuted(m); if (audioRef.current) audioRef.current.volume = m ? 0 : volume; }} aria-label={muted ? '🔇' : '🔊'}>
         {muted ? '🔇' : '🔊'}
       </button>
       <input
+        className="mp-extra"
         type="range" min={0} max={1} step={0.01} value={muted ? 0 : volume}
         aria-label={t('music.volume')}
         onChange={(e) => {
@@ -137,7 +134,7 @@ export function MusicPlayer() {
         }}
       />
       <div className="track" title={track.title}>
-        {track.title}
+        {track.original && <span className="badge badge-orig">{t('music.originalBadge')}</span>}{track.title}
         <span className={`eq${playing ? '' : ' paused'}`} aria-hidden="true"><i /><i /><i /><i /></span>
         {isPlaceholder && <div className="note">{t('music.placeholder')}</div>}
       </div>

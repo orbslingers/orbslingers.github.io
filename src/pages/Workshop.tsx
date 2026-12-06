@@ -75,7 +75,10 @@ export default function Workshop() {
     <div className="container section">
       <h1 style={{ fontSize: '2rem' }}>{t('workshop.title')}</h1>
       <p className="muted" style={{ maxWidth: 720 }}>{t('workshop.subtitle')}</p>
-      <p className="note-box" style={{ maxWidth: 720 }}>{t('workshop.disclaimer')}</p>
+      <div className="callout">
+        <span className="callout-icon" aria-hidden="true">ℹ️</span>
+        <span>{t('workshop.disclaimer')} <Link to="/terms">{t('callout.readRules')}</Link></span>
+      </div>
       <p className="muted" style={{ fontSize: '.8rem', maxWidth: 720 }}>
         {t('legal.lastUpdated')}: {s.legal?.updated || LEGAL_UPDATED} ·{' '}
         <Link to="/terms">{t('legal.terms')}</Link> · <Link to="/privacy">{t('legal.privacy')}</Link>

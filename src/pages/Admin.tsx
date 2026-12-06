@@ -113,6 +113,13 @@ export default function Admin() {
             <input value={form.featuredMods.join(',')} onChange={(e) => set('featuredMods', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} />
             <h3>{t('admin.activeLanguages')}</h3>
             <input value={form.activeLanguages.join(',')} onChange={(e) => set('activeLanguages', e.target.value.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean))} />
+            <h3>{t('admin.gameInfo')}</h3>
+            <div className="field"><label>{t('admin.gameInfoTitle')}</label><input value={form.gameInfo?.title ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), title: e.target.value })} /></div>
+            <div className="field"><label>{t('admin.gameInfoDesc')}</label><textarea rows={3} value={form.gameInfo?.description ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), description: e.target.value })} /></div>
+            <div className="field"><label>{t('admin.gameInfoFeatures')}</label><textarea rows={3} value={(form.gameInfo?.features ?? []).join('\n')} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), features: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean) })} placeholder="satu fitur per baris" /></div>
+            <div className="field"><label>{t('admin.gameInfoStatus')}</label><input value={form.gameInfo?.status ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), status: e.target.value })} placeholder="In Development / Released / …" /></div>
+            <div className="field"><label>{t('admin.gameInfoLink')}</label><input value={form.gameInfo?.linkUrl ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), linkUrl: e.target.value })} placeholder="https://…" /></div>
+            <div className="field"><label>{t('admin.gameInfoLinkLabel')}</label><input value={form.gameInfo?.linkLabel ?? ''} onChange={(e) => set('gameInfo', { ...(form.gameInfo ?? {}), linkLabel: e.target.value })} /></div>
             <h3>{t('admin.waveTitle')}</h3>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '.9rem' }}>
               <input type="checkbox" checked={form.waveEnabled} onChange={(e) => set('waveEnabled', e.target.checked)} /> {t('admin.waveEnabled')}

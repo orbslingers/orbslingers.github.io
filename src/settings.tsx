@@ -17,6 +17,14 @@ export interface SiteSettings {
   discordUrl: string;
   games: string[];
   featuredMods: string[];
+  gameInfo?: {
+    title?: string;
+    description?: string;
+    features?: string[];
+    status?: string;
+    linkUrl?: string;
+    linkLabel?: string;
+  };
   musicPlaylist: MusicTrack[];
   cookieText: string;
   privacyText: string;

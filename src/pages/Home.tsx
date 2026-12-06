@@ -4,7 +4,6 @@ import { collection, getDocs, query, where, orderBy, limit } from 'firebase/fire
 import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
-import { EmptyState, Loading } from '../components/ui';
 
 interface Mod {
   id: string;
@@ -64,8 +63,21 @@ export default function Home() {
       {s.announcement && <div className="announcement-bar">📢 {s.announcement}</div>}
 
       <section className="section container">
-        <h2>{t('home.featured')}</h2>
-        {featured === null ? <Loading /> : featured.length === 0 ? <EmptyState text={t('home.noFeatured')} /> : (
+        <div className="section-head">
+          <h2>{t('home.featured')}</h2>
+          <Link to="/workshop" className="see-all">{t('common.seeAll')} →</Link>
+        </div>
+        {featured === null ? (
+          <div className="grid grid-mods">
+            {[0, 1, 2].map((i) => <div key={i} className="skeleton skel-card" />)}
+          </div>
+        ) : featured.length === 0 ? (
+          <div className="empty-compact">
+            <span className="big">🎯</span>
+            <span className="ec-text">{t('home.noFeatured')}</span>
+            <Link to="/workshop" className="btn btn-sm btn-primary">{t('nav.workshop')}</Link>
+          </div>
+        ) : (
           <div className="grid grid-mods">
             {featured.map((m) => (
               <Link to={`/workshop/${m.id}`} className="card" key={m.id}>
@@ -86,8 +98,17 @@ export default function Home() {
       </section>
 
       <section className="section container">
-        <h2>{t('home.latestNews')}</h2>
-        {news.length === 0 ? <EmptyState emoji="📰" text={t('news.empty')} /> : (
+        <div className="section-head">
+          <h2>{t('home.latestNews')}</h2>
+          <Link to="/news" className="see-all">{t('common.seeAll')} →</Link>
+        </div>
+        {news.length === 0 ? (
+          <div className="empty-compact">
+            <span className="big">📰</span>
+            <span className="ec-text">{t('news.empty')}</span>
+            <Link to="/news" className="btn btn-sm">{t('nav.news')}</Link>
+          </div>
+        ) : (
           <div className="grid">
             {news.map((n) => (
               <div className="card" key={n.id}>
@@ -99,7 +120,6 @@ export default function Home() {
             ))}
           </div>
         )}
-        <p style={{ marginTop: 14 }}><Link to="/news">{t('nav.news')} →</Link></p>
       </section>
 
       <section className="section container">

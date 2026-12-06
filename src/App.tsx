@@ -25,6 +25,7 @@ const Copyright = lazy(() => import('./pages/Copyright'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Admin = lazy(() => import('./pages/Admin'));
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { BackendBanner } from './components/BackendBanner';
 import { Loading } from './components/ui';
 
 function MaintenanceGate({ children }: { children: React.ReactNode }) {
@@ -47,6 +48,7 @@ function Shell() {
       <WaveBackground />
       <a href="#main-content" className="skip-link">Skip to content</a>
       <Header />
+      <BackendBanner />
       <main id="main-content">
         <MaintenanceGate>
           <ErrorBoundary>

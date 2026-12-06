@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
@@ -6,6 +6,7 @@ import { getSupabase, getSupabaseUid, publicObjectUrl } from '../supabase';
 import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
+import { FileDrop } from '../components/FileDrop';
 
 // Safe types: archives + game assets/data only.
 const SAFE_EXT = ['.zip', '.rar', '.7z', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.tga',
@@ -16,6 +17,7 @@ const EXEC_EXT = ['.exe', '.dll', '.msi', '.scr', '.com', '.pif'];
 const SCRIPT_EXT = ['.bat', '.cmd', '.ps1', '.vbs', '.js', '.jse', '.wsf', '.wsh',
   '.hta', '.reg', '.lnk', '.sct', '.inf', '.cpl', '.msc'];
 const IMG_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'];
+const MAX_SHOTS = 5;
 const MAX_SIZE = 50 * 1024 * 1024; // Supabase free tier: 50 MB per file
 
 const extOf = (name: string) => '.' + (name.split('.').pop() ?? '').toLowerCase();
@@ -24,6 +26,18 @@ async function sha256Hex(file: File): Promise<string> {
   const buf = await file.arrayBuffer();
   const digest = await crypto.subtle.digest('SHA-256', buf);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Map raw upload errors to friendly i18n messages — never show raw text. */
+function mapUploadError(err: unknown, t: (k: string) => string): string {
+  const msg = (err as { message?: string })?.message ?? '';
+  const name = (err as { name?: string })?.name ?? '';
+  if (/network|failed to fetch|load failed/i.test(msg) || name === 'AuthRetryableFetchError') return t('upload.errNetwork');
+  if (/jwt|session|token|401|403/i.test(msg)) return t('upload.errSession');
+  if (/payload too large|entity too large|413|exceeded the maximum/i.test(msg)) return t('upload.errQuota');
+  if (/mime|type|extension/i.test(msg)) return t('upload.errType');
+  if (/blocked|denied|permission/i.test(msg)) return t('upload.errBlocked');
+  return t('common.error');
 }
 
 export default function UploadMod() {
@@ -35,9 +49,12 @@ export default function UploadMod() {
   const [version, setVersion] = useState('1.0');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
-  const [modFiles, setModFiles] = useState<FileList | null>(null);
-  const [shots, setShots] = useState<FileList | null>(null);
+  const [modFiles, setModFiles] = useState<File[]>([]);
+  const [shots, setShots] = useState<File[]>([]);
+  const [fileErr, setFileErr] = useState('');
+  const [shotErr, setShotErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [hasExec, setHasExec] = useState(false);
@@ -45,52 +62,69 @@ export default function UploadMod() {
 
   const fb = getFirebase();
 
-  const validateModFiles = (files: FileList | null): string | null => {
-    if (!files) return null;
-    for (const f of Array.from(files)) {
+  const checkModFiles = (files: File[]): string | null => {
+    for (const f of files) {
       const ext = extOf(f.name);
       if (SCRIPT_EXT.includes(ext)) return t('upload.fileTypeError');
       if (EXEC_EXT.includes(ext) && !isAdmin) return t('upload.exeAdminOnly');
       if (!SAFE_EXT.includes(ext) && !EXEC_EXT.includes(ext)) return t('upload.fileTypeError');
-      if (f.size > MAX_SIZE) return t('upload.fileSizeError');
     }
     return null;
   };
 
-  const validateShots = (files: FileList | null): string | null => {
-    if (!files) return null;
-    for (const f of Array.from(files)) {
-      if (!IMG_EXT.includes(extOf(f.name))) return t('upload.fileTypeError');
-      if (f.size > MAX_SIZE) return t('upload.fileSizeError');
+  const checkShots = (files: File[]): string | null => {
+    for (const f of files) {
+      if (!IMG_EXT.includes(extOf(f.name))) return t('upload.shotsImageOnly');
     }
     return null;
   };
+
+  const onModFiles = (files: File[]) => {
+    setModFiles(files);
+    setFileErr(checkModFiles(files) ?? '');
+    setHasExec(files.some((f) => EXEC_EXT.includes(extOf(f.name))));
+    setExeAck(false);
+  };
+  const onShots = (files: File[]) => {
+    setShots(files);
+    setShotErr(checkShots(files) ?? '');
+  };
+
+  // Inline validation — submit is disabled while invalid.
+  const valid = useMemo(() => {
+    if (!title.trim() || modFiles.length === 0) return false;
+    if (fileErr || shotErr) return false;
+    if (hasExec && isAdmin && !exeAck) return false;
+    return true;
+  }, [title, modFiles, fileErr, shotErr, hasExec, isAdmin, exeAck]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fb || !user) { setError(t('upload.loginRequired')); return; }
-    const fileErr = validateModFiles(modFiles) ?? validateShots(shots);
-    if (fileErr) { setError(fileErr); return; }
-    if (hasExec && isAdmin && !exeAck) { setError(t('upload.exeAckRequired')); return; }
-    if (!title.trim() || !modFiles || modFiles.length === 0) { setError(t('common.error')); return; }
+    if (!valid) return;
 
     setBusy(true);
     setError('');
+    setProgress(0);
     try {
       const sb = getSupabase();
       const suid = await getSupabaseUid();
-      if (!sb || !suid) throw new Error('supabase session missing');
+      if (!sb || !suid) throw new Error('session');
       const safeName = (n: string) => n.replace(/[^\w.\-]+/g, '_');
+      const total = shots.length + 1;
+      let doneCount = 0;
+      const bump = () => { doneCount++; setProgress(Math.round(doneCount / total * 100)); };
 
       const screenshotUrls: string[] = [];
-      for (let i = 0; i < (shots?.length ?? 0); i++) {
-        const f = shots![i];
+      for (let i = 0; i < shots.length; i++) {
+        const f = shots[i];
         const path = `${suid}/${Date.now()}-shot-${i}-${safeName(f.name)}`;
         const up = await sb.storage.from('screenshots').upload(path, f);
         if (up.error) throw up.error;
         screenshotUrls.push(publicObjectUrl('screenshots', path));
+        bump();
       }
-      // Primary mod file: store first file; multi-file packs should be zipped by uploader.
+      // Primary mod file: first file only; multi-file packs should be zipped.
       const main = modFiles[0];
       const mpath = `${suid}/${Date.now()}-${safeName(main.name)}`;
       const mup = await sb.storage.from('mods').upload(mpath, main);
@@ -123,9 +157,10 @@ export default function UploadMod() {
       setDone(true);
     } catch (err) {
       console.error(err);
-      setError(t('common.error'));
+      setError(mapUploadError(err, t));
     } finally {
       setBusy(false);
+      setProgress(0);
     }
   };
 
@@ -158,7 +193,7 @@ export default function UploadMod() {
       <h1>{t('upload.title')}</h1>
       <p className="muted" style={{ maxWidth: 620 }}>{t('workshop.disclaimer')}</p>
       <form className="form-card" onSubmit={submit}>
-        {error && <div className="note-box" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', background: 'rgba(255,93,108,.08)' }}>{error}</div>}
+        {error && <div className="note-box note-error">{error}</div>}
         <div className="field">
           <label htmlFor="u-title">{t('upload.fieldTitle')}</label>
           <input id="u-title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
@@ -181,28 +216,46 @@ export default function UploadMod() {
           <label htmlFor="u-tags">{t('upload.fieldTags')}</label>
           <input id="u-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="zuma, deluxe, level-pack" />
         </div>
-        <div className="field">
-          <label htmlFor="u-files">{t('upload.fieldFiles')} *</label>
-          <input id="u-files" type="file" multiple required onChange={(e) => {
-            setModFiles(e.target.files);
-            setHasExec(Array.from(e.target.files ?? []).some((f) => EXEC_EXT.includes(extOf(f.name))));
-            setExeAck(false);
-          }} />
-          <small className="muted">{t('upload.fileTypeError')} {t('upload.fileSizeError')}</small>
-        </div>
+        <FileDrop
+          id="u-files"
+          label={`${t('upload.fieldFiles')} *`}
+          hint={t('upload.fileTypeHint')}
+          maxSize={MAX_SIZE}
+          maxFiles={1}
+          required
+          onFiles={onModFiles}
+          onError={setFileErr}
+        />
+        {fileErr && <p className="field-error">{fileErr}</p>}
         {hasExec && isAdmin && (
           <div className="field">
-            <label className="note-box" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', background: 'rgba(255,93,108,.08)', display: 'block' }}>
+            <label className="note-box note-error" style={{ display: 'block' }}>
               <input type="checkbox" checked={exeAck} onChange={(e) => setExeAck(e.target.checked)} />{' '}
               {t('upload.exeAck')}
             </label>
           </div>
         )}
-        <div className="field">
-          <label htmlFor="u-shots">{t('upload.fieldScreenshots')}</label>
-          <input id="u-shots" type="file" multiple accept="image/*" onChange={(e) => setShots(e.target.files)} />
-        </div>
-        <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? t('common.loading') : t('upload.submit')}</button>
+        <FileDrop
+          id="u-shots"
+          label={t('upload.fieldScreenshots')}
+          hint={t('upload.shotsHint').replace('{max}', String(MAX_SHOTS)).replace('{size}', '50 MB')}
+          accept="image/*"
+          maxSize={MAX_SIZE}
+          maxFiles={MAX_SHOTS}
+          previewImages
+          onFiles={onShots}
+          onError={setShotErr}
+        />
+        {shotErr && <p className="field-error">{shotErr}</p>}
+        {busy && (
+          <div className="upload-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+            <div className="upload-progress-bar" style={{ width: `${progress}%` }} />
+            <span className="upload-progress-label">{progress}%</span>
+          </div>
+        )}
+        <button className="btn btn-primary" type="submit" disabled={busy || !valid}>
+          {busy ? t('common.loading') : t('upload.submit')}
+        </button>
       </form>
     </div>
   );

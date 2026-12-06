@@ -1,17 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { useT } from '../i18n';
 import { useAuth } from '../auth';
-import { useSettings } from '../settings';
-import { LEGAL_UPDATED } from '../legal/id';
 import { LangSwitcher } from './ui';
 import { FollowButton } from './FollowButton';
 import { NotificationBell } from './NotificationBell';
 
 export function Footer() {
   const { t } = useT();
-  const s = useSettings();
-  const updated = s.legal?.updated || LEGAL_UPDATED;
   return (
     <footer className="footer">
       <div className="container">
@@ -19,23 +15,19 @@ export function Footer() {
           <div>
             <h4>OrbSlingers™</h4>
             <span>{t('footer.madeBy')} Rizky Dwi Ramadhan</span>
-            <span>{t('footer.rights')}</span>
           </div>
           <div>
-            <h4>{t('nav.home')}</h4>
+            <h4>{t('footer.explore')}</h4>
             <Link to="/">{t('nav.home')}</Link>
             <Link to="/workshop">{t('nav.workshop')}</Link>
             <Link to="/news">{t('nav.news')}</Link>
             <Link to="/download">{t('nav.download')}</Link>
           </div>
           <div>
-            <h4>{t('nav.about')}</h4>
+            <h4>{t('footer.community')}</h4>
             <Link to="/about">{t('about.title')}</Link>
             <Link to="/contact">{t('nav.contact')}</Link>
             <Link to="/profile">{t('nav.profile')}</Link>
-          </div>
-          <div>
-            <h4>{t('home.joinDiscord')}</h4>
             <a href="https://discord.com/invite/je556JzkSc" target="_blank" rel="noopener noreferrer">Discord</a>
             <a href="https://www.youtube.com/@MrUpdateZuma" target="_blank" rel="noopener noreferrer">YouTube</a>
           </div>
@@ -48,9 +40,6 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <div>{t('footer.nonAffiliation')}</div>
-          <div style={{ marginTop: 4 }}>
-            {t('legal.lastUpdated')}: {updated} — OrbSlingers™ — {t('footer.rights')} © {new Date().getFullYear()}
-          </div>
         </div>
       </div>
     </footer>
@@ -61,6 +50,22 @@ function AuthArea() {
   const { t } = useT();
   const { user, loading, login, logout } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
   if (loading) return null;
   if (!user) {
@@ -95,12 +100,32 @@ function AuthArea() {
     <>
       <NotificationBell />
       <FollowButton compact />
-      <Link to="/profile" title={user.displayName ?? user.email ?? ''} aria-label={t('nav.profile')}>
-        {user.photoURL
-          ? <img src={user.photoURL} alt="" className="avatar" />
-          : <span className="avatar-fallback">{(user.displayName ?? user.email ?? '?')[0].toUpperCase()}</span>}
-      </Link>
-      <button className="btn btn-sm" onClick={logout} title={t('nav.logout')}>⏻</button>
+      <div className="acct-wrap" ref={menuRef}>
+        <button
+          className="acct-btn"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          aria-label={user.displayName ?? user.email ?? t('nav.profile')}
+          title={user.displayName ?? user.email ?? ''}
+        >
+          {user.photoURL
+            ? <img src={user.photoURL} alt="" className="avatar" />
+            : <span className="avatar-fallback">{(user.displayName ?? user.email ?? '?')[0].toUpperCase()}</span>}
+          <span className="acct-caret" aria-hidden="true">▾</span>
+        </button>
+        {menuOpen && (
+          <div className="acct-menu" role="menu">
+            <Link to="/profile" role="menuitem" onClick={() => setMenuOpen(false)}>👤 {t('nav.profile')}</Link>
+            <Link to="/profile" role="menuitem" onClick={() => setMenuOpen(false)}>🛠 {t('nav.myMods')}</Link>
+            <Link to="/profile" role="menuitem" onClick={() => setMenuOpen(false)}>❤️ {t('profile.favorites')}</Link>
+            {user.email?.toLowerCase() === 'kartunisasional@gmail.com' && (
+              <Link to="/admin" role="menuitem" onClick={() => setMenuOpen(false)}>🛡 {t('nav.admin')}</Link>
+            )}
+            <button className="danger" role="menuitem" onClick={() => { setMenuOpen(false); logout(); }}>⏻ {t('nav.logout')}</button>
+          </div>
+        )}
+      </div>
     </>
   );
 }

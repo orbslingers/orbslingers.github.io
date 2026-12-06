@@ -65,7 +65,7 @@ export function FollowButton({ compact = false }: { compact?: boolean }) {
       title={count != null ? `${count} ${t('common.followers')}` : undefined}
     >
       {following ? `✓ ${t('common.following')}` : `☆ ${t('common.follow')}`}
-      {!compact && count != null && <span className="muted">({count})</span>}
+      {!compact && count != null && <span className="muted"> {count} {t('common.followers')}</span>}
     </button>
   );
 }

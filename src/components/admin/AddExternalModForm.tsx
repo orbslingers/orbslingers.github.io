@@ -93,7 +93,7 @@ export function AddExternalModForm() {
       <h3 style={{ marginTop: 0 }}>{t('admin.addExternalMod')}</h3>
       <p className="muted" style={{ fontSize: '.85rem' }}>{t('admin.externalModHint')}</p>
       {error && <div className="note-box note-error">{error}</div>}
-      {done && <div className="note-box" style={{ borderColor: 'var(--ok, #35d07f)' }}>{t('admin.externalModDone')}</div>}
+      {done && <div className="note-box" style={{ borderColor: 'var(--ok, #10b981)' }}>{t('admin.externalModDone')}</div>}
       <div className="field"><label>{t('upload.fieldTitle')}</label>
         <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} /></div>
       <div className="field"><label>{t('upload.fieldGame')}</label>

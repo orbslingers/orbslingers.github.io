@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   termsText: '',
   waveEnabled: true,
   waveSpeed: 1,
-  waveColors: ['#35d07f', '#4aa8ff', '#f5c542'],
+  waveColors: ['#10b981', '#4aa8ff', '#f5c542'],
 };
 
 const Ctx = createContext<SiteSettings>(DEFAULT_SETTINGS);

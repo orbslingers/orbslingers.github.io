@@ -23,7 +23,7 @@ export function WaveBackground() {
         && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
     const animate = !reduced && !weakDevice;
     const speed = Math.max(0.1, Math.min(3, s.waveSpeed ?? 1));
-    const colors = (s.waveColors?.length ? s.waveColors : ['#35d07f', '#4aa8ff', '#f5c542']).slice(0, 3);
+    const colors = (s.waveColors?.length ? s.waveColors : ['#10b981', '#4aa8ff', '#f5c542']).slice(0, 3);
 
     let raf = 0;
     let t = 0;

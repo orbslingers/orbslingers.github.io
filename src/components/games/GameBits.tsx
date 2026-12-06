@@ -20,7 +20,7 @@ export function GameArt({ slug, kind = 'cover', className = '' }: { slug: string
             <stop offset="100%" stopColor="#0a0f14" />
           </radialGradient>
           <linearGradient id={`gb-${slug}-${kind}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#35d07f" stopOpacity=".8" />
+            <stop offset="0%" stopColor="#10b981" stopOpacity=".8" />
             <stop offset="100%" stopColor="#4aa8ff" stopOpacity=".8" />
           </linearGradient>
         </defs>

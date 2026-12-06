@@ -117,7 +117,7 @@ export function MusicTab() {
   return (
     <div className="form-card" style={{ maxWidth: '100%' }}>
       <p className="muted">{t('admin.musicHint')}</p>
-      {hasReal && <p className="note-box" style={{ borderColor: 'var(--ok, #35d07f)' }}>🎵 {t('admin.musicLive')}</p>}
+      {hasReal && <p className="note-box" style={{ borderColor: 'var(--ok, #10b981)' }}>🎵 {t('admin.musicLive')}</p>}
       {hasPlaceholder && <p className="note-box note-warn">⚠️ {t('admin.musicPlaceholderWarn')}</p>}
       {error && <p className="field-error">{error}</p>}
 

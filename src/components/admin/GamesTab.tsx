@@ -109,7 +109,7 @@ export function GamesTab() {
     return (
       <div className="form-card" style={{ maxWidth: '100%' }}>
         <h3 style={{ marginTop: 0 }}>{isNew ? t('admin.gameNew') : `${t('admin.gameEdit')}: ${e.title}`}</h3>
-        {msg && <p style={{ color: 'var(--ok, #35d07f)' }}>{msg}</p>}
+        {msg && <p style={{ color: 'var(--ok, #10b981)' }}>{msg}</p>}
 
         <div className="field"><label>Slug *</label>
           <input value={e.slug} disabled={!isNew} onChange={(ev) => set('slug', slugify(ev.target.value))} placeholder="zuma-luxury-reborn" /></div>
@@ -211,7 +211,7 @@ export function GamesTab() {
 
   return (
     <div>
-      {msg && <p style={{ color: 'var(--ok, #35d07f)' }}>{msg}</p>}
+      {msg && <p style={{ color: 'var(--ok, #10b981)' }}>{msg}</p>}
       <button className="btn btn-primary btn-sm" style={{ marginBottom: 14 }}
         onClick={() => { setEditing({ ...EMPTY }); setIsNew(true); }}>
         {t('admin.gameNew')}

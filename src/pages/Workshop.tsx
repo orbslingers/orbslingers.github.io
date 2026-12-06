@@ -24,7 +24,7 @@ export default function Workshop() {
   const [searchParams] = useSearchParams();
   const [mods, setMods] = useState<Mod[] | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
   const [game, setGame] = useState(() => searchParams.get('game') ?? '');
   const [tag, setTag] = useState('');
   const [sort, setSort] = useState<Sort>('newest');

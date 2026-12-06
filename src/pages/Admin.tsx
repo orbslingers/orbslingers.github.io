@@ -142,8 +142,8 @@ export default function Admin() {
             </div>
             <div className="field"><label>{t('admin.accentColor')}</label>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <input type="color" value={form.accentColor || '#35d07f'} onChange={(e) => set('accentColor', e.target.value)} style={{ height: 42, padding: 4, width: 70 }} />
-                <input value={form.accentColor} onChange={(e) => set('accentColor', e.target.value)} placeholder="#35d07f" style={{ flex: 1 }} />
+                <input type="color" value={form.accentColor || '#10b981'} onChange={(e) => set('accentColor', e.target.value)} style={{ height: 42, padding: 4, width: 70 }} />
+                <input value={form.accentColor} onChange={(e) => set('accentColor', e.target.value)} placeholder="#10b981" style={{ flex: 1 }} />
               </div>
               {(() => {
                 // WCAG contrast check vs dark background (#0b1020-ish).
@@ -200,7 +200,7 @@ export default function Admin() {
             </div>
             <div className="field">
               <label>{t('admin.waveColors')}</label>
-              <input value={(form.waveColors ?? []).join(',')} onChange={(e) => set('waveColors', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} placeholder="#35d07f,#4aa8ff,#f5c542" />
+              <input value={(form.waveColors ?? []).join(',')} onChange={(e) => set('waveColors', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} placeholder="#10b981,#4aa8ff,#f5c542" />
             </div>
             <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={save} disabled={!dirty}>{t('admin.saveSettings')}</button>
             {saved && <span style={{ marginLeft: 10, color: 'var(--accent-2)' }}>✓ {t('admin.settingsSaved')}</span>}

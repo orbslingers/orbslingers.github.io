@@ -6,7 +6,8 @@ import { useT } from '../i18n';
 import { useSettings } from '../settings';
 import { useGames } from '../games';
 import { GameCarousel } from '../components/games/GameCarousel';
-import { GameCard } from '../components/games/GameBits';
+import { GameCard, GameArt } from '../components/games/GameBits';
+import { loc } from '../data/games';
 
 interface Mod {
   id: string; title: string; game: string; version: string;
@@ -61,7 +62,7 @@ export default function Home() {
       <section className="hero" style={{ position: 'relative', overflow: 'hidden' }}>
         <svg className="hero-orb-path" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
           <path id="orbPath" d="M -50 220 C 150 60, 350 280, 550 120 S 850 200, 950 80" fill="none" stroke="rgba(74,168,255,.15)" strokeWidth="2" strokeDasharray="6 8" />
-          <circle r="9" fill="#35d07f">
+          <circle r="9" fill="#10b981">
             <animateMotion dur="7s" repeatCount="indefinite"><mpath href="#orbPath" /></animateMotion>
           </circle>
           <circle r="5" fill="#4aa8ff" opacity=".8">
@@ -95,7 +96,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Recommended games — full-width grid */}
+      {/* OrbSlingers Pick — wide showcase card (55/45) */}
       <section className="section container">
         <div className="section-head" style={{ marginBottom: 12 }}>
           <h2 style={{ fontSize: '1.3rem' }}>{t('games.recommended')}</h2>
@@ -104,9 +105,31 @@ export default function Home() {
         {recommended.length === 0 ? (
           <p className="muted">{t('games.empty')}</p>
         ) : (
-          <div className="grid reveal-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
-            {recommended.slice(0, 4).map((g, i) => <div key={g.slug} className="reveal" style={{ transitionDelay: `${i * 90}ms` }}><GameCard game={g} /></div>)}
-          </div>
+          <>
+            <Link to={`/games/${recommended[0].slug}`} className="card showcase-card reveal">
+              <div className="showcase-media">
+                {recommended[0].banner || recommended[0].cover
+                  ? <img src={recommended[0].banner || recommended[0].cover} alt={recommended[0].title} loading="lazy" />
+                  : <GameArt slug={recommended[0].slug} kind="banner" />}
+              </div>
+              <div className="showcase-info">
+                <span className="badge badge-gold">{t('home.spotlightBadge')}</span>
+                <h3>{recommended[0].title}{recommended[0].edition ? ` — ${recommended[0].edition}` : ''}</h3>
+                <p className="muted">{loc(recommended[0].tagline, lang)}</p>
+                <div className="store-btns">
+                  {recommended[0].links?.slice(0, 2).map((l, i) => (
+                    <a key={i} className={i === 0 ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
+                      href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
+                  ))}
+                </div>
+              </div>
+            </Link>
+            {recommended.length > 1 && (
+              <div className="grid reveal-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', marginTop: 14 }}>
+                {recommended.slice(1, 4).map((g, i) => <div key={g.slug} className="reveal" style={{ transitionDelay: `${i * 90}ms` }}><GameCard game={g} /></div>)}
+              </div>
+            )}
+          </>
         )}
       </section>
 
@@ -115,7 +138,7 @@ export default function Home() {
         <h2 style={{ fontSize: '1.3rem', marginBottom: 14 }}>{t('home.howTitle')}</h2>
         <div className="steps how-row reveal-grid">
           {[1, 2, 3].map((i, idx) => (
-            <div className="glass step-card reveal" key={i} style={{ transitionDelay: `${idx * 100}ms`, paddingLeft: 56 }}>
+            <div className="glass step-card reveal" key={i} data-step={`0${i}`} style={{ transitionDelay: `${idx * 100}ms`, paddingLeft: 56 }}>
               <strong>{t(`home.step${i}Title`)}</strong>
               <p className="muted" style={{ fontSize: '.85rem', margin: '6px 0 0' }}>{t(`home.step${i}Desc`)}</p>
             </div>
@@ -153,6 +176,15 @@ export default function Home() {
                 </div>
               </Link>
             ))}
+            {/* Creator slot — dashed invite card fills empty grid space */}
+            <Link to="/upload" className="card creator-slot">
+              <div className="creator-slot-inner">
+                <span className="big">✨</span>
+                <strong>{t('home.creatorSlotTitle')}</strong>
+                <p className="muted" style={{ fontSize: '.85rem', margin: '4px 0 10px' }}>{t('home.creatorSlotDesc')}</p>
+                <span className="btn btn-sm btn-primary">{t('home.uploadMod')}</span>
+              </div>
+            </Link>
           </div>
         )}
       </section>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useT } from '../i18n';
 import { useAuth } from '../auth';
 import { LangSwitcher } from './ui';
@@ -143,8 +143,29 @@ const NAV_ITEMS = [
 export function Header() {
   const { t } = useT();
   const [drawer, setDrawer] = useState(false);
+  const [q, setQ] = useState('');
   const loc = useLocation();
+  const nav = useNavigate();
+  const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => { setDrawer(false); }, [loc.pathname]);
+  // Ctrl+K / Cmd+K focuses quick search from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = q.trim();
+    nav(query ? `/workshop?q=${encodeURIComponent(query)}` : '/workshop');
+    setQ('');
+    searchRef.current?.blur();
+  };
   return (
     <header className="header">
       <div className="header-inner">
@@ -157,6 +178,17 @@ export function Header() {
             <NavLink key={n.to} to={n.to} end={'end' in n ? n.end : undefined}>{t(n.key)}</NavLink>
           ))}
         </nav>
+        <form className="nav-search" onSubmit={submitSearch} role="search">
+          <input
+            ref={searchRef}
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('nav.searchPlaceholder')}
+            aria-label={t('nav.searchAria')}
+          />
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </form>
         <div className="header-actions">
           <LangSwitcher />
           <AuthArea />

@@ -75,12 +75,15 @@ export default function About() {
         <div className="glass b-6">
           <h2 style={{ marginTop: 0, fontSize: '1.3rem' }}>{t('about.featuresTitle')}</h2>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} style={{ padding: '12px 14px', background: 'var(--bg-2)', borderRadius: 10, border: '1px solid var(--border)' }}>
-                <strong style={{ color: 'var(--teal)' }}>{t(`about.feat${i}Title`)}</strong>
-                <p className="muted" style={{ fontSize: '.82rem', margin: '4px 0 0' }}>{t(`about.feat${i}Desc`)}</p>
-              </div>
-            ))}
+            {[1, 2, 3, 4].map((i) => {
+              const coming = i === 2 && s.launcherStatus === 'coming-soon';
+              return (
+                <div key={i} style={{ padding: '12px 14px', background: 'var(--bg-2)', borderRadius: 10, border: '1px solid var(--border)' }}>
+                  <strong style={{ color: 'var(--teal)' }}>{coming ? t('about.feat2TitleComing') : t(`about.feat${i}Title`)}</strong>
+                  <p className="muted" style={{ fontSize: '.82rem', margin: '4px 0 0' }}>{coming ? t('about.feat2DescComing') : t(`about.feat${i}Desc`)}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
 

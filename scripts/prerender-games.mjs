@@ -25,7 +25,7 @@ function meta(html, name, attr, content) {
 for (const g of games) {
   const url = `${SITE}/games/${g.slug}`;
   const title = `${g.title}${g.edition ? ` — ${g.edition}` : ''} | OrbSlingers™`;
-  const desc = loc(g.description, 'en') || loc(g.tagline, 'en') || `${g.title} — official OrbSlingers game.`;
+  const desc = loc(g.description, 'en') || loc(g.tagline, 'en') || `${g.title} — OrbSlingers mod & originals.`;
   const image = g.og || g.cover || g.banner || `${SITE}/favicon.svg`;
   let html = template;
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);

@@ -535,5 +535,9 @@
   "music.originalBadge": "Soundtrack Orisinal",
   "about.artCredits": "Seni & desain oleh OrbSlingers",
   "workshop.resultOne": "hasil",
-  "games.creditsFallback": "Seni & desain oleh OrbSlingers"
+  "games.creditsFallback": "Seni & desain oleh OrbSlingers",
+  "home.step2TitleComing": "Instal manual untuk sementara",
+  "home.step2DescComing": "Unduh file mod dan ikuti panduan instalasi — launcher satu-klik segera hadir.",
+  "about.feat2TitleComing": "Launcher segera hadir",
+  "about.feat2DescComing": "Launcher Windows sedang dikembangkan — mod dipasang manual sampai rilis."
 }

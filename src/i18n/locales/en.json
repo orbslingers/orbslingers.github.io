@@ -535,5 +535,9 @@
   "music.originalBadge": "Original Soundtrack",
   "about.artCredits": "Art and design by OrbSlingers",
   "workshop.resultOne": "result",
-  "games.creditsFallback": "Art and design by OrbSlingers"
+  "games.creditsFallback": "Art and design by OrbSlingers",
+  "home.step2TitleComing": "Manual install for now",
+  "home.step2DescComing": "Download the mod files and follow the install guide — the one-click launcher is on the way.",
+  "about.feat2TitleComing": "Launcher on the way",
+  "about.feat2DescComing": "The Windows launcher is in development — mods install manually until it launches."
 }

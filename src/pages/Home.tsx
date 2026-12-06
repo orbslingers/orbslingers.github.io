@@ -131,8 +131,8 @@ export default function Home() {
           {[1, 2, 3].map((i, idx) => (
             <div className="glass step-card reveal" key={i} data-step={`0${i}`} style={{ transitionDelay: `${idx * 100}ms`, paddingLeft: 56 }}>
               <span className="step-icon" aria-hidden="true">{STEP_ICONS[i - 1]}</span>
-              <strong>{t(`home.step${i}Title`)}</strong>
-              <p className="muted" style={{ fontSize: '.85rem', margin: '6px 0 0' }}>{t(`home.step${i}Desc`)}</p>
+              <strong>{i === 2 && launcherComing ? t('home.step2TitleComing') : t(`home.step${i}Title`)}</strong>
+              <p className="muted" style={{ fontSize: '.85rem', margin: '6px 0 0' }}>{i === 2 && launcherComing ? t('home.step2DescComing') : t(`home.step${i}Desc`)}</p>
             </div>
           ))}
         </div>

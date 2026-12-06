@@ -295,6 +295,7 @@
   "upload.shotsImageOnly": "Screenshot harus berupa gambar (png/jpg/webp/gif/bmp).",
   "upload.errNetwork": "Kesalahan jaringan — periksa koneksi lalu coba lagi.",
   "upload.errSession": "Sesi berakhir — silakan masuk lagi.",
+  "upload.errNotConfigured": "Penyimpanan file belum diatur — hubungi admin situs.",
   "upload.errQuota": "Unggahan gagal — file mungkin melebihi kuota penyimpanan.",
   "upload.errType": "Tipe file ini tidak diizinkan.",
   "upload.errBlocked": "Akun Anda tidak dapat mengunggah saat ini.",

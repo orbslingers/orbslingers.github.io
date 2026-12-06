@@ -44,8 +44,24 @@ export async function syncSupabaseSession(firebaseUser: User | null): Promise<vo
 export async function getSupabaseUid(): Promise<string | null> {
   const sb = getSupabase();
   if (!sb) return null;
-  const { data } = await sb.auth.getUser();
-  return data.user?.id ?? null;
+  // getSession() reads the locally persisted session and refreshes it if
+  // expired — cheaper and more reliable than a getUser() server round-trip.
+  const { data } = await sb.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+/**
+ * Ensure a Supabase session exists for the given Firebase user.
+ * Re-syncs via Third-Party Auth if the persisted session is missing/expired —
+ * call before storage operations so a stale session self-heals.
+ */
+export async function ensureSupabaseSession(firebaseUser: User | null): Promise<boolean> {
+  const sb = getSupabase();
+  if (!sb) return false;
+  if (await getSupabaseUid()) return true;
+  if (!firebaseUser) return false;
+  await syncSupabaseSession(firebaseUser);
+  return !!(await getSupabaseUid());
 }
 
 /** Public URL for an object in a public-read bucket. */

@@ -15,7 +15,7 @@ import { ReportsTab } from '../components/admin/ReportsTab';
 import { NewsTab } from '../components/admin/NewsTab';
 import { DashboardTab } from '../components/admin/DashboardTab';
 import { FeaturedModsPicker } from '../components/admin/FeaturedModsPicker';
-import { getSupabase, getSupabaseUid, publicObjectUrl } from '../supabase';
+import { getSupabase, getSupabaseUid, ensureSupabaseSession, publicObjectUrl } from '../supabase';
 
 async function checkAdmin(): Promise<boolean> {
   const fb = getFirebase();
@@ -74,7 +74,11 @@ export default function Admin() {
   // Upload logo/banner image to Supabase screenshots bucket (public read).
   const uploadImage = async (kind: 'logoUrl' | 'bannerUrl', file: File) => {
     const sb = getSupabase();
-    const suid = await getSupabaseUid();
+    let suid = await getSupabaseUid();
+    if (sb && !suid) {
+      const u = getFirebase()?.auth.currentUser ?? null;
+      if (await ensureSupabaseSession(u)) suid = await getSupabaseUid();
+    }
     if (!sb || !suid) return;
     if (!/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name) || file.size > 10 * 1024 * 1024) return;
     setImgBusy(true);

@@ -295,6 +295,7 @@
   "upload.shotsImageOnly": "Screenshots must be image files (png/jpg/webp/gif/bmp).",
   "upload.errNetwork": "Network error — check your connection and try again.",
   "upload.errSession": "Your session expired — please sign in again.",
+  "upload.errNotConfigured": "File storage is not set up yet — please contact the site admin.",
   "upload.errQuota": "Upload failed — the file may exceed the storage quota.",
   "upload.errType": "This file type is not allowed.",
   "upload.errBlocked": "Your account cannot upload right now.",

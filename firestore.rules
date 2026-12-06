@@ -29,10 +29,9 @@ service cloud.firestore {
         // Admin-only exception: external HTTPS URLs on allowed hosts
         // (github.com / githubusercontent.com / our Supabase project) for
         // large mods — see src/uploadLimits.ts (keep in sync).
-        // TODO: replace PASTE_PROJECT_REF with the real project ref once known.
         && request.resource.data.fileUrl is string
         && request.resource.data.fileUrl.size() <= 2048
-        && (request.resource.data.fileUrl.matches('https://PASTE_PROJECT_REF\\.supabase\\.co/storage/v1/object/public/(mods|screenshots)/.*')
+        && (request.resource.data.fileUrl.matches('https://gizjblzizuqpcjufcmff\\.supabase\\.co/storage/v1/object/public/(mods|screenshots)/.*')
             || (isAdmin()
                 && request.resource.data.fileUrl.matches('^https://([^/]*\\.)?(github\\.com|githubusercontent\\.com)(/|$).*')))
         && request.resource.data.sha256 is string

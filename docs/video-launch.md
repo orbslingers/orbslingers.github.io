@@ -23,70 +23,61 @@ YouTube Community Post assets, and a 3-minute Dev Log script.
 
 ---
 
-## A. Concept 1 — "Website Reveal" 90s storyboard
+## A. OFFICIAL LAUNCH CUT — cinematic 90s (recommended)
 
-### Part A — Intro (0:00–0:08)
+Pacing seperti video peluncuran produk: cold open → reveal dramatis →
+montase fitur beat-synced → klimaks tipografi → end card.
+Semua waktu dalam format m:ss.detik. Total: 1:30.
 
-| Time | Visual | Action | Text overlay | Notes |
+### Editing language (penting)
+
+- **Speed ramps:** intro 50% slow-mo, montase 100–130%, climactic zoom 80%
+- **Transitions:** whip-pan, zoom-through, glitch tipis — hindari fade biasa
+  kecuali di akhir
+- **Beat-sync:** potong tepat di downbeat musik; tiap fitur = 1 ketukan
+- **Color grade:** teal-shadow / amber-highlight, atau tetap dark + emerald
+  glow agar nyambung dengan brand
+- **Sound design:** whoosh di tiap transisi, sub-drop di reveal, tick saat
+  angka versi muncul
+
+### Shot list
+
+| Waktu | Visual | Aksi layar | Teks/efek | Musik & SFX |
 |---|---|---|---|---|
-| 0:00–0:03 | Black screen | — | — | Fade in from black |
-| 0:03–0:06 | Logo SVG centered on `#080d14` | — | — | Logo pulses subtly (scale 1→1.03 loop) |
-| 0:06–0:08 | Logo shrinks to top-left | Transition morphs into browser | **"OrbSlingers™"** under logo | Music starts |
+| 0:00–0:04 | Layar hitam total | — | — | Silence → deep sub drone masuk |
+| 0:04–0:08 | Satu orb glow ungu-emerald berdenyut di tengah | — | Particle halus | Drone naik pitch |
+| 0:08–0:13 | **REVEAL** — logo OrbSlingers materialize (scale 0.8→1 + glow burst) | Logo SVG di bg #080d14 | **OrbSlingers™** | Downbeat + impact hit |
+| 0:13–0:18 | Browser window 'terbang' masuk, homepage load | Homepage hero | — | Whoosh |
+| 0:18–0:23 | Push-in pelan ke showcase card Zuma Luxury Reborn | Hover → border ungu menyala | **Mods & Originals** | Build naik |
+| 0:23–0:28 | Punch-cut ke badge **Mod** + disclaimer fan-made | Hover badge | **Fan-made. Clearly labeled.** | Tick |
+| 0:28–0:33 | Whip-pan ke /workshop, ketik 'zuma' | Search real-time | **Workshop Beta** | Snare |
+| 0:33–0:38 | Klik mod → detail → scroll ke bintang rating | Rating interaktif | **Rate & review** | Snare |
+| 0:38–0:43 | Klik heart favorite → terisi | Favorite | **Favorites** | Snare |
+| 0:43–0:47 | Klik **Install** → dialog fallback muncul | InstallButton | **One-click install** | Snare |
+| 0:47–0:50 | /download — launcher section | Scroll | **Launcher — coming soon** | Snare |
+| 0:50–0:55 | Language switcher → pilih Bahasa Indonesia, UI berubah | Locale switch | **7 languages** | Build |
+| 0:55–1:00 | Music player → play → equalizer bars | Play | **Ambient soundtrack** | Build |
+| 1:00–1:05 | Login → Follow Blitz Orb → lonceng notifikasi | Follow | **Follow for launch news** | Build |
+| 1:05–1:10 | /news → scroll artikel Welcome | Scroll | **News & updates** | Build puncak |
+| 1:10–1:17 | **KLIMAKS** — zoom-out cepat, semua screenshot fitur berulang sebagai grid 4-up | — | **v1.0.0** raksasa | DROP — full music |
+| 1:17–1:24 | Logo tengah, URL muncul | — | **orbslingers.github.io** | Musik puncak |
+| 1:24–1:27 | Dua tombol CTA melayang | — | **Discord ↗** **YouTube ↗** | Hold |
+| 1:27–1:30 | Fade out ke hitam | — | — | Fade out |
 
-### Part B — Hero (0:08–0:20)
+### Alternatif tanpa voice-over (rekomendasi)
 
-| Time | Visual | Action | Text overlay |
-|---|---|---|---|
-| 0:08–0:13 | Homepage, slow scroll to hero | Mouse still | **"Sling Orbs. Build Worlds."** |
-| 0:13–0:16 | Punch-zoom to Zuma Luxury Reborn showcase card | Hover card → purple border lights up | **"Mods & Originals"** + "OrbSlingers Pick" badge |
-| 0:16–0:20 | Point at **Mod** badge + "Requires Zuma Deluxe" | Hover badge | **"Fan-made. Clearly labeled."** |
+Video 90 detik **tanpa narasi** terasa lebih premium — biarkan visual +
+musik + teks overlay bekerja. Tambahkan narasi hanya jika channel Anda
+sudah punya audiens yang suka suara host.
 
-### Part C — Workshop (0:20–0:38)
+### Voice-over opsional (bila dipakai, ~20 detik di 0:18–1:08)
 
-| Time | Visual | Action | Text overlay |
-|---|---|---|---|
-| 0:20–0:24 | Click nav **Workshop** | Page loads | — |
-| 0:24–0:29 | Type "zuma" in search bar | Show real-time filtering | **"Search. Filter. Sort."** |
-| 0:29–0:34 | Click a mod → detail page | Scroll to star rating | **"Rate & review"** |
-| 0:34–0:38 | Back to Workshop, click heart icon | Heart fills | **"Favorites"** |
+> "Mods and originals for Zuma, Luxor, and classic marble shooters.
+> Search the workshop. Rate what you love. Install with one click.
+> Seven languages. Ambient music. Follow your favorites.
+> OrbSlingers — version one point oh. Now live."
 
-### Part D — Game Detail & Install (0:38–0:55)
-
-| Time | Visual | Action | Text overlay |
-|---|---|---|---|
-| 0:38–0:43 | `/games` → click Zuma Nelux Prime | Scroll to gallery | **"Gallery + lightbox"** |
-| 0:43–0:48 | Click **Install** on a mod | InstallButton dialog appears | **"One-click install"** |
-| 0:48–0:52 | Show "launcher not installed" dialog + manual download button | Hover button | **"Safe fallback"** |
-| 0:52–0:55 | `/download` page | Scroll to launcher section | **"Launcher — coming soon"** |
-
-### Part E — Global features (0:55–1:15)
-
-| Time | Visual | Action | Text overlay |
-|---|---|---|---|
-| 0:55–1:00 | Open language switcher in navbar | Select **Bahasa Indonesia** → UI changes | **"7 languages"** |
-| 1:00–1:05 | Music player bottom-right | Click play → equalizer bars move | **"Ambient soundtrack"** |
-| 1:05–1:10 | Google login (demo account or blurred) | Click Follow on Blitz Orb | **"Follow for launch news"** |
-| 1:10–1:15 | `/news` page | Scroll Welcome article | **"News & updates"** |
-
-### Part F — Outro (1:15–1:30)
-
-| Time | Visual | Action | Text overlay |
-|---|---|---|---|
-| 1:15–1:20 | Back to homepage, slow scroll to footer | Point at `v1.0.0` | — |
-| 1:20–1:25 | Fade to centered logo | — | **"OrbSlingers™"** large |
-| 1:25–1:28 | URL appears under logo | — | **orbslingers.github.io** |
-| 1:28–1:30 | Two floating buttons | — | **"Discord ↗"** **"YouTube ↗"** |
-
-### Optional voice-over script (~25s, fits 90s video)
-
-> "Sling Orbs. Build Worlds. OrbSlingers dot github dot io — official site and
-> mod workshop, now live. Browse Mods and Original projects for Zuma, Luxor,
-> and classic marble shooters. Try the Workshop beta — search, rate, review
-> community mods. One-click install with the launcher, safe fallbacks
-> included. Seven languages, ambient music, follow your favorite games for
-> release news. Version one point oh — welcome to OrbSlingers."
-
-### End card (hold last 3 seconds, silent)
+### End card (hold 3 detik)
 
 ```
 OrbSlingers™ v1.0.0
@@ -97,6 +88,7 @@ orbslingers.github.io
 ```
 
 ---
+
 
 ## B. YouTube Community Post — image shot list
 

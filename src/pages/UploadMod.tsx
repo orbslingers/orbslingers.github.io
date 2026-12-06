@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
-import { getSupabase, getSupabaseUid, ensureSupabaseSession, publicObjectUrl } from '../supabase';
+import { getSupabase, getSupabaseUid, publicObjectUrl } from '../supabase';
 import { useAuth } from '../auth';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
@@ -112,13 +112,8 @@ export default function UploadMod() {
     setProgress(0);
     try {
       const sb = getSupabase();
+      const suid = getSupabaseUid();
       if (!sb) throw new Error('not_configured');
-      let suid = await getSupabaseUid();
-      if (!suid) {
-        // Persisted Supabase session may be stale — re-sync via Firebase token once.
-        const ok = await ensureSupabaseSession(user);
-        suid = ok ? await getSupabaseUid() : null;
-      }
       if (!suid) throw new Error('session');
       const safeName = (n: string) => n.replace(/[^\w.\-]+/g, '_');
       const total = shots.length + 1;

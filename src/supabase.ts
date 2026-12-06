@@ -1,15 +1,27 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { config, isSupabaseConfigured } from './config';
-import type { User } from 'firebase/auth';
+import { getFirebase } from './firebase';
 
 let client: SupabaseClient | null = null;
 
+/**
+ * Supabase client using Firebase Third-Party Auth (NOT signInWithIdToken —
+ * that API only supports OIDC providers like google/apple, not firebase).
+ * The Firebase ID token is passed as the accessToken for every request;
+ * Supabase verifies it against the registered Firebase project.
+ * Requires: Dashboard -> Authentication -> Third-Party Auth -> Firebase
+ * integration with project ID `orbslingers-20bf5`.
+ */
 export function getSupabase(): SupabaseClient | null {
   if (!isSupabaseConfigured) return null;
   if (!client) {
     try {
       client = createClient(config.supabase.url, config.supabase.anonKey, {
-        auth: { persistSession: true, autoRefreshToken: true },
+        accessToken: async () => {
+          const u = getFirebase()?.auth.currentUser;
+          return u ? u.getIdToken() : null;
+        },
+        auth: { persistSession: false, autoRefreshToken: false },
       });
     } catch (err) {
       console.warn('[OrbSlingers] Supabase init failed:', err);
@@ -20,48 +32,11 @@ export function getSupabase(): SupabaseClient | null {
 }
 
 /**
- * Bridge Firebase login -> Supabase session via Third-Party Auth (Firebase).
- * Requires Supabase Dashboard -> Authentication -> Sign In / Providers ->
- * "Firebase" enabled with Firebase project ID `orbslingers-20bf5`.
+ * Owner segment for storage paths = Firebase UID.
+ * Matches `auth.jwt()->>'sub'` in the storage RLS policies.
  */
-export async function syncSupabaseSession(firebaseUser: User | null): Promise<void> {
-  const sb = getSupabase();
-  if (!sb) return;
-  if (!firebaseUser) {
-    try { await sb.auth.signOut(); } catch { /* ignore */ }
-    return;
-  }
-  try {
-    const idToken = await firebaseUser.getIdToken();
-    const { error } = await sb.auth.signInWithIdToken({ provider: 'firebase', token: idToken });
-    if (error) console.warn('[OrbSlingers] Supabase signInWithIdToken:', error.message);
-  } catch (err) {
-    console.warn('[OrbSlingers] Supabase session sync failed:', err);
-  }
-}
-
-/** Supabase user id (uuid) used as the storage folder owner segment. */
-export async function getSupabaseUid(): Promise<string | null> {
-  const sb = getSupabase();
-  if (!sb) return null;
-  // getSession() reads the locally persisted session and refreshes it if
-  // expired — cheaper and more reliable than a getUser() server round-trip.
-  const { data } = await sb.auth.getSession();
-  return data.session?.user.id ?? null;
-}
-
-/**
- * Ensure a Supabase session exists for the given Firebase user.
- * Re-syncs via Third-Party Auth if the persisted session is missing/expired —
- * call before storage operations so a stale session self-heals.
- */
-export async function ensureSupabaseSession(firebaseUser: User | null): Promise<boolean> {
-  const sb = getSupabase();
-  if (!sb) return false;
-  if (await getSupabaseUid()) return true;
-  if (!firebaseUser) return false;
-  await syncSupabaseSession(firebaseUser);
-  return !!(await getSupabaseUid());
+export function getSupabaseUid(): string | null {
+  return getFirebase()?.auth.currentUser?.uid ?? null;
 }
 
 /** Public URL for an object in a public-read bucket. */

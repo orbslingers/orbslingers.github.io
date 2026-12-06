@@ -31,15 +31,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Defer SDK load until the browser is idle so it doesn't block first paint.
     const start = () => {
       void (async () => {
-        const [{ getFirebase }, authMod, fsMod, { syncSupabaseSession }] = await Promise.all([
-          import('./firebase'), import('firebase/auth'), import('firebase/firestore'), import('./supabase'),
+        const [{ getFirebase }, authMod, fsMod] = await Promise.all([
+          import('./firebase'), import('firebase/auth'), import('firebase/firestore'),
         ]);
         const fb = getFirebase();
         if (!fb || cancelled) { if (!cancelled) setLoading(false); return; }
         unsub = authMod.onAuthStateChanged(fb.auth, async (u) => {
           setUser(u);
           setLoading(false);
-          void syncSupabaseSession(u);
           if (!u) { setIsAdmin(false); return; }
           // Sync a public profile doc (display name/photo for comments & follows).
           try {
@@ -83,10 +82,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await authMod.signInWithPopup(fb.auth, new authMod.GoogleAuthProvider());
   };
   const logout = async () => {
-    const [{ getFirebase }, authMod, { syncSupabaseSession }] = await Promise.all([
-      import('./firebase'), import('firebase/auth'), import('./supabase'),
+    const [{ getFirebase }, authMod] = await Promise.all([
+      import('./firebase'), import('firebase/auth'),
     ]);
-    void syncSupabaseSession(null);
     const fb = getFirebase();
     if (fb) await authMod.signOut(fb.auth);
   };

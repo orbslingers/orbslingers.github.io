@@ -475,5 +475,7 @@
   "profile.statFavorites": "Favorit",
   "profile.uploadFirst": "+ Unggah Mod Pertama",
   "news.releaseTitle": "Rilis Terbaru",
-  "news.releaseDesc": "Catatan rilis dan pengumuman akan tampil di sini. Gabung Discord kami untuk update instan!"
+  "news.releaseDesc": "Catatan rilis dan pengumuman akan tampil di sini. Gabung Discord kami untuk update instan!",
+  "workshop.pioneer": "Pioneer Modder",
+  "workshop.pioneerHint": "Salah satu kreator pertama yang membagikan mod di workshop."
 }

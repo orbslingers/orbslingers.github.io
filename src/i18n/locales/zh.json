@@ -475,5 +475,7 @@
   "profile.statFavorites": "收藏",
   "profile.uploadFirst": "+ 上传你的第一个模组",
   "news.releaseTitle": "最新版本",
-  "news.releaseDesc": "版本说明和公告将显示在这里。加入我们的 Discord 获取即时更新！"
+  "news.releaseDesc": "版本说明和公告将显示在这里。加入我们的 Discord 获取即时更新！",
+  "workshop.pioneer": "先锋模组作者",
+  "workshop.pioneerHint": "首批在工坊分享模组的创作者之一。"
 }

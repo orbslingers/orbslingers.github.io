@@ -475,5 +475,7 @@
   "profile.statFavorites": "お気に入り",
   "profile.uploadFirst": "+ 最初のモッドをアップロード",
   "news.releaseTitle": "最新リリース",
-  "news.releaseDesc": "リリースノートやお知らせがここに表示されます。最新情報は Discord でチェック！"
+  "news.releaseDesc": "リリースノートやお知らせがここに表示されます。最新情報は Discord でチェック！",
+  "workshop.pioneer": "パイオニアモッダー",
+  "workshop.pioneerHint": "ワークショップで最初にモッドを共有したクリエイターの一人。"
 }

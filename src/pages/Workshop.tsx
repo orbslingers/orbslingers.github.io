@@ -10,7 +10,7 @@ import { LEGAL_UPDATED } from '../legal/id';
 interface Mod {
   id: string; title: string; game: string; version: string;
   description?: string; tags?: string[]; downloads: number;
-  ratingAvg: number; ratingCount: number; authorName?: string;
+  ratingAvg: number; ratingCount: number; authorName?: string; authorId?: string;
   screenshotUrls?: string[]; screenshotUrl?: string; status?: string;
   createdAt?: { toDate?: () => Date } | string;
 }
@@ -67,6 +67,22 @@ export default function Workshop() {
 
   useEffect(() => { setPage(0); }, [search, game, tag, sort]);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+  // Pioneer Modders: first 5 distinct authors among approved mods (earliest uploads).
+  const pioneers = useMemo(() => {
+    if (!mods) return new Set<string>();
+    const seen = new Set<string>();
+    const sorted = [...mods].sort((a, b) => {
+      const ta = typeof a.createdAt === 'object' ? a.createdAt?.toDate?.()?.getTime() ?? 0 : 0;
+      const tb = typeof b.createdAt === 'object' ? b.createdAt?.toDate?.()?.getTime() ?? 0 : 0;
+      return ta - tb;
+    });
+    for (const m of sorted) {
+      if (m.authorId && !seen.has(m.authorId)) seen.add(m.authorId);
+      if (seen.size >= 5) break;
+    }
+    return seen;
+  }, [mods]);
+
   const shown = filtered.slice(page * PAGE, (page + 1) * PAGE);
   const thumb = (m: Mod) => m.screenshotUrls?.[0] ?? m.screenshotUrl;
 
@@ -129,6 +145,9 @@ export default function Workshop() {
                   <div className="card-meta">
                     <span className="tag green">{m.game}</span>
                     <span className="tag ver">v{m.version}</span>
+                    {m.authorId && pioneers.has(m.authorId) && (
+                      <span className="badge badge-pioneer" title={t('workshop.pioneerHint')}>★ {t('workshop.pioneer')}</span>
+                    )}
                     {(m.tags ?? []).slice(0, 2).map((x) => <span className="tag" key={x}>{x}</span>)}
                   </div>
                   <div className="card-meta" style={{ marginTop: 'auto', paddingTop: 8 }}>

@@ -475,5 +475,7 @@
   "profile.statFavorites": "Favoritos",
   "profile.uploadFirst": "+ Sube tu primer mod",
   "news.releaseTitle": "Última versión",
-  "news.releaseDesc": "Las notas de versión y anuncios aparecerán aquí. ¡Únete a nuestro Discord para novedades al instante!"
+  "news.releaseDesc": "Las notas de versión y anuncios aparecerán aquí. ¡Únete a nuestro Discord para novedades al instante!",
+  "workshop.pioneer": "Modder Pionero",
+  "workshop.pioneerHint": "Una de las primeras personas en compartir mods en el taller."
 }

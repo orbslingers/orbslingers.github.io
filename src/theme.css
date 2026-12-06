@@ -1025,3 +1025,29 @@ h1.hero-title, .hero h1 { letter-spacing: -0.02em; }
   display: flex; flex-wrap: wrap; justify-content: space-between;
   align-items: center; gap: 12px; margin-bottom: 12px;
 }
+
+/* ===== Finishing touch ===== */
+
+/* Stronger right-side vignette on showcase (anti gold-sheen bleed) */
+.showcase-card::after {
+  background: linear-gradient(270deg,
+    rgba(10,12,24,.94) 0%, rgba(10,12,24,.88) 34%,
+    rgba(10,12,24,.55) 60%, rgba(10,12,24,.15) 82%, transparent 100%);
+}
+
+/* Stat numbers → brand purple gradient */
+.stat-value {
+  background: linear-gradient(135deg, #a855f7, #6366f1 60%, #3b82f6);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* Music player — purple progress + eq bars */
+.music-player input[type=range] { accent-color: #8b5cf6; }
+.eq i { background: #a855f7; }
+
+/* Pioneer Modder badge */
+.badge-pioneer {
+  background: linear-gradient(135deg, rgba(168,85,247,.2), rgba(59,130,246,.15));
+  border: 1px solid rgba(168,85,247,.55); color: #c4b5fd;
+}

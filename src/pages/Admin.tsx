@@ -15,6 +15,7 @@ import { ReportsTab } from '../components/admin/ReportsTab';
 import { NewsTab } from '../components/admin/NewsTab';
 import { DashboardTab } from '../components/admin/DashboardTab';
 import { FeaturedModsPicker } from '../components/admin/FeaturedModsPicker';
+import { GamesTab } from '../components/admin/GamesTab';
 import { getSupabase, getSupabaseUid, publicObjectUrl } from '../supabase';
 
 async function checkAdmin(): Promise<boolean> {
@@ -31,7 +32,7 @@ async function checkAdmin(): Promise<boolean> {
   return u.email?.toLowerCase() === config.adminEmail.toLowerCase();
 }
 
-type Tab = 'dashboard' | 'settings' | 'content' | 'mods' | 'reports' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast';
+type Tab = 'dashboard' | 'settings' | 'content' | 'mods' | 'games' | 'reports' | 'users' | 'messages' | 'music' | 'legal' | 'broadcast';
 
 export default function Admin() {
   const { t } = useT();
@@ -95,6 +96,7 @@ export default function Admin() {
     { id: 'settings', label: t('admin.tabs.settings') },
     { id: 'content', label: t('admin.tabs.content') },
     { id: 'mods', label: t('admin.tabs.mods') },
+    { id: 'games', label: t('admin.tabs.games') },
     { id: 'reports', label: t('admin.tabs.reports') },
     { id: 'users', label: t('admin.tabs.users') },
     { id: 'messages', label: t('admin.tabs.messages') },
@@ -208,6 +210,7 @@ export default function Admin() {
       )}
 
       {tab === 'mods' && <ModerationTab />}
+      {tab === 'games' && <GamesTab />}
       {tab === 'reports' && <ReportsTab />}
       {tab === 'messages' && <MessagesTab />}
       {tab === 'users' && <UsersTab />}

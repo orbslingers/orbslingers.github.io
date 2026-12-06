@@ -1,0 +1,55 @@
+import { useMemo, useState } from 'react';
+import { useGames } from '../games';
+import { GameCard } from '../components/games/GameBits';
+import { useT } from '../i18n';
+import { Loading, EmptyState } from '../components/ui';
+
+export default function Games() {
+  const { t } = useT();
+  const { games, loading } = useGames();
+  const [tag, setTag] = useState('');
+
+  const tags = useMemo(() => {
+    const s = new Set<string>();
+    games.forEach((g) => g.tags?.forEach((x) => s.add(x)));
+    return [...s].sort();
+  }, [games]);
+
+  const filtered = tag ? games.filter((g) => g.tags?.includes(tag)) : games;
+
+  return (
+    <div className="container section">
+      <div className="section-head">
+        <div>
+          <h1>{t('games.title')}</h1>
+          <p className="muted" style={{ marginTop: 4 }}>{t('games.subtitle')}</p>
+        </div>
+      </div>
+
+      {tags.length > 1 && (
+        <div className="chip-row" role="group" aria-label={t('games.filterTag')}>
+          <button className={`chip${tag === '' ? ' active' : ''}`} onClick={() => setTag('')}>
+            {t('games.allTags')}
+          </button>
+          {tags.map((x) => (
+            <button key={x} className={`chip${tag === x ? ' active' : ''}`} onClick={() => setTag(x)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {loading && games.length === 0 ? (
+        <div className="grid grid-mods">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton skel-card" />)}</div>
+      ) : filtered.length === 0 ? (
+        <EmptyState emoji="🎮" text={t('games.empty')} />
+      ) : (
+        <div className="grid grid-mods stagger">
+          {filtered.map((g) => <GameCard key={g.slug} game={g} />)}
+        </div>
+      )}
+
+      <p className="muted" style={{ fontSize: '.8rem', marginTop: 28 }}>{t('games.disclaimer')}</p>
+    </div>
+  );
+}

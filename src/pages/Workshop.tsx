@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
 import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
@@ -21,10 +21,11 @@ const PAGE = 12;
 export default function Workshop() {
   const { t } = useT();
   const s = useSettings();
+  const [searchParams] = useSearchParams();
   const [mods, setMods] = useState<Mod[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
-  const [game, setGame] = useState('');
+  const [game, setGame] = useState(() => searchParams.get('game') ?? '');
   const [tag, setTag] = useState('');
   const [sort, setSort] = useState<Sort>('newest');
   const [page, setPage] = useState(0);

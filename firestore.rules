@@ -90,6 +90,25 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Game catalog — public read, admin-only write.
+    match /games/{slug} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      // Anonymous outbound-click counter (no personal data) — single doc
+      // 'main' per game, count may only ever increment by exactly 1.
+      match /clicks/{id} {
+        allow read: if isAdmin();
+        allow create: if id == 'main'
+          && request.resource.data.keys().hasOnly(['count'])
+          && request.resource.data.count == 1;
+        allow update: if id == 'main'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+          && request.resource.data.count == resource.data.count + 1;
+        allow delete: if false;
+      }
+    }
+
     match /messages/{id} {
       allow create: if true
         && request.resource.data.message is string

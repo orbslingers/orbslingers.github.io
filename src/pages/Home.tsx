@@ -4,6 +4,9 @@ import { collection, getDocs, getCountFromServer, query, where, orderBy, limit }
 import { getFirebase } from '../firebase';
 import { useT } from '../i18n';
 import { useSettings } from '../settings';
+import { useGames } from '../games';
+import { GameCarousel } from '../components/games/GameCarousel';
+import { GameCard } from '../components/games/GameBits';
 
 interface Mod {
   id: string; title: string; game: string; version: string;
@@ -12,16 +15,11 @@ interface Mod {
 }
 interface NewsItem { id: string; title: string; coverUrl?: string; date?: unknown; status?: string }
 
-const GAMES = [
-  { name: "Zuma Deluxe", icon: '🔮', descKey: 'home.gameZumaDesc' },
-  { name: "Zuma's Revenge", icon: '⚔️', descKey: 'home.gameRevengeDesc' },
-  { name: 'Luxor', icon: '🏺', descKey: 'home.gameLuxorDesc' },
-  { name: 'Other', icon: '🎮', descKey: 'home.gameOtherDesc' },
-];
-
 export default function Home() {
   const { t, lang } = useT();
   const s = useSettings();
+  const { games } = useGames();
+  const recommended = games.filter((g) => g.recommended);
   const [featured, setFeatured] = useState<Mod[] | null>(null);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [stats, setStats] = useState<{ mods: number; downloads: number; followers: number } | null>(null);
@@ -75,12 +73,18 @@ export default function Home() {
           <p>{s.homeText || t('home.heroSubtitle')}</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/workshop" className="btn btn-primary btn-lg">{t('home.exploreWorkshop')}</Link>
-            <Link to="/download" className="btn btn-secondary btn-lg">{t('home.downloadLauncher')}</Link>
+            <Link to="/games" className="btn btn-secondary btn-lg">{t('home.downloadGame')}</Link>
+            <Link to="/download" className="btn btn-ghost btn-lg">{t('home.downloadLauncher')}</Link>
           </div>
         </div>
       </section>
 
       {s.announcement && <div className="announcement-bar">📢 {s.announcement}</div>}
+
+      {/* Featured games carousel */}
+      <div className="container" style={{ paddingTop: 18 }}>
+        <GameCarousel games={games} />
+      </div>
 
       <div className="container section">
         <div className="bento">
@@ -91,22 +95,19 @@ export default function Home() {
             <div className="stat-card"><div className="stat-value">{stats ? fmt(stats.followers) : '—'}</div><div className="stat-label">{t('home.statFollowers')}</div></div>
           </div>
 
-          {/* Game cards */}
+          {/* Recommended games */}
           <div className="b-8">
             <div className="section-head" style={{ marginBottom: 12 }}>
-              <h2 style={{ fontSize: '1.3rem' }}>{t('home.gamesTitle')}</h2>
+              <h2 style={{ fontSize: '1.3rem' }}>{t('games.recommended')}</h2>
+              <Link to="/games" className="see-all">{t('common.seeAll')} →</Link>
             </div>
-            <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-              {GAMES.map((g) => (
-                <div className="card game-card" key={g.name}>
-                  <div className="gc-art" aria-hidden="true">{g.icon}</div>
-                  <div className="gc-body">
-                    <h3 className="card-title" style={{ fontSize: '.95rem' }}>{g.name}</h3>
-                    <p className="muted" style={{ fontSize: '.8rem', margin: 0 }}>{t(g.descKey)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {recommended.length === 0 ? (
+              <p className="muted">{t('games.empty')}</p>
+            ) : (
+              <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
+                {recommended.slice(0, 4).map((g) => <GameCard key={g.slug} game={g} />)}
+              </div>
+            )}
           </div>
 
           {/* How it works */}

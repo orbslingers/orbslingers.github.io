@@ -15,6 +15,8 @@ import { useAuth } from './auth';
 const Home = lazy(() => import('./pages/Home'));
 const Workshop = lazy(() => import('./pages/Workshop'));
 const ModDetail = lazy(() => import('./pages/ModDetail'));
+const Games = lazy(() => import('./pages/Games'));
+const GameDetail = lazy(() => import('./pages/GameDetail'));
 const UploadMod = lazy(() => import('./pages/UploadMod'));
 const About = lazy(() => import('./pages/About'));
 const News = lazy(() => import('./pages/News'));
@@ -62,6 +64,8 @@ function Shell() {
             <Route path="/" element={<Home />} />
             <Route path="/workshop" element={<Workshop />} />
             <Route path="/workshop/:id" element={<ModDetail />} />
+            <Route path="/games" element={<Games />} />
+            <Route path="/games/:slug" element={<GameDetail />} />
             <Route path="/upload" element={<UploadMod />} />
             <Route path="/about" element={<About />} />
             <Route path="/news" element={<News />} />

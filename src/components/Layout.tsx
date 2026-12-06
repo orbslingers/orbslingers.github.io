@@ -19,6 +19,7 @@ export function Footer() {
           <div>
             <h4>{t('footer.explore')}</h4>
             <Link to="/">{t('nav.home')}</Link>
+            <Link to="/games">{t('nav.games')}</Link>
             <Link to="/workshop">{t('nav.workshop')}</Link>
             <Link to="/news">{t('nav.news')}</Link>
             <Link to="/download">{t('nav.download')}</Link>
@@ -132,6 +133,7 @@ function AuthArea() {
 
 const NAV_ITEMS = [
   { to: '/', key: 'nav.home', end: true },
+  { to: '/games', key: 'nav.games' },
   { to: '/workshop', key: 'nav.workshop' },
   { to: '/about', key: 'nav.about' },
   { to: '/news', key: 'nav.news' },

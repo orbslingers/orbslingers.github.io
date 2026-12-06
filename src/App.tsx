@@ -5,6 +5,7 @@ import { SettingsProvider, useSettings } from './settings';
 import { AuthProvider } from './auth';
 import { CookieBanner } from './components/CookieBanner';
 import { WaveBackground } from './components/WaveBackground';
+import { BokehBackground } from './components/BokehBackground';
 import { FollowPrompt } from './components/FollowPrompt';
 import { MusicPlayer } from './components/MusicPlayer';
 import { useT } from './i18n';
@@ -49,9 +50,15 @@ function MaintenanceGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function PageTransition({ children }: { children: React.ReactNode }) {
+  const loc = useLocation();
+  return <div key={loc.pathname} className="page-enter">{children}</div>;
+}
+
 function Shell() {
   return (
     <>
+      <BokehBackground />
       <WaveBackground />
       <a href="#main-content" className="skip-link">Skip to content</a>
       <Header />
@@ -60,6 +67,7 @@ function Shell() {
         <MaintenanceGate>
           <ErrorBoundary>
           <Suspense fallback={<Loading />}>
+          <PageTransition>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/workshop" element={<Workshop />} />
@@ -79,6 +87,7 @@ function Shell() {
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </PageTransition>
           </Suspense>
           </ErrorBoundary>
         </MaintenanceGate>

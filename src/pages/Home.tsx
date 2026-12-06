@@ -72,8 +72,8 @@ export default function Home() {
           <h1>{t('home.heroTitle')}</h1>
           <p>{s.homeText || t('home.heroSubtitle')}</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/workshop" className="btn btn-primary btn-lg">{t('home.exploreWorkshop')}</Link>
-            <Link to="/games" className="btn btn-secondary btn-lg">{t('home.downloadGame')}</Link>
+            <Link to="/games" className="btn btn-primary btn-lg btn-pulse">{t('home.downloadGame')}</Link>
+            <Link to="/workshop" className="btn btn-secondary btn-lg">{t('home.exploreWorkshop')}</Link>
             <Link to="/download" className="btn btn-ghost btn-lg">{t('home.downloadLauncher')}</Link>
           </div>
         </div>
